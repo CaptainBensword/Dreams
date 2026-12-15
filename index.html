@@ -64,7 +64,7 @@ button.primary:hover{background:#df5a50}
 <div class="sub">A first walk through the place we're building piece by piece. Start outside, look around, and explore the first version of the house.</div>
 <div class="rule"></div><label>Movement style</label><div class="modes"></div>
 <button class="primary" id="start">Enter property</button>
-<div class="note">WASD to move · Mouse to look · E for doors · Esc for places and settings. V for the overlook. Click the scene to capture the mouse.</div>
+<div class="note">WASD to move · Mouse to look · E for doors and arcade cabinets · Esc for places and settings. V for the overlook. Click the scene to capture the mouse.</div>
 </div></section>
 <section class="overlay" id="menu"><div class="panel">
 <div class="kicker">Paused</div><h2>Take a moment</h2>
@@ -357,7 +357,7 @@ function updateArcade(dt){
    if(!o.passed&&o.y>400){o.passed=true;g.score+=25}
   }
   g.obstacles=g.obstacles.filter(o=>o.y<440);
-  g.score+=Math.floor(dt*8);
+  g.score+=dt*35;
   if(g.score>=1000)endArcade(true);
  }
  if(g.type==='cat'){
@@ -382,7 +382,7 @@ function drawArcadeBackground(){
  for(let i=0;i<55;i++){const x=(i*137+23)%720,y=(i*83+gRandom(i))%400;c.fillStyle=i%4?'#52627a':'#9fb4d2';c.globalAlpha=.25+(i%5)*.1;c.fillRect(x,y,2,2)}
  c.globalAlpha=1;
 }
-function gRandom(n){return (Math.sin(n*127.1)*43758.5453)%1}
+function gRandom(n){const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)}
 function renderArcade(){
  if(!arcadeGame)return;
  const c=arcadeCtx,g=arcadeGame;
