@@ -111,7 +111,8 @@ const land=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),std(0x747b69,{rough
 const mm=std(0x56607a,{roughness:1,flatShading:true,fog:false}),sm=std(0xeef2f8,{roughness:1,flatShading:true,fog:false});
 [[-120,96,88],[10,124,100],[135,102,90]].forEach(([x,h,r],i)=>{const z=-440-i*14,a=new THREE.Mesh(new THREE.ConeGeometry(r,h,8),mm),b=new THREE.Mesh(new THREE.ConeGeometry(r*.42,h*.42,8),sm);a.position.set(x,h/2-6,z);b.position.set(x,h*.79-6,z);scene.add(a,b)});
 {const N=240,T=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.38,3.2,6),std(0x8a4b2a),N),C=[3.3,2.7,2].map(r=>new THREE.InstancedMesh(new THREE.ConeGeometry(r,4.4,7),std(0x1f4a2c,{flatShading:true}),N)),d=new THREE.Object3D();let n=0;
-while(n<N){const a=Math.random()*PI*2,r=34+Math.random()*190,x=Math.cos(a)*r*1.1,z=Math.sin(a)*r;// Keep the immediate house, driveway, and entrance sightlines clear of random trees.\nif(Math.abs(x)<48&&z>-52&&z<64)continue;const s=.8+Math.random()*1.1;d.rotation.y=Math.random()*6;d.scale.setScalar(s);d.position.set(x,1.6*s-.12,z);d.updateMatrix();T.setMatrixAt(n,d.matrix);C.forEach((c,j)=>{d.position.y=(3.6+j*2.1)*s-.12;d.updateMatrix();c.setMatrixAt(n,d.matrix)});n++}
+while(n<N){const a=Math.random()*PI*2,r=34+Math.random()*190,x=Math.cos(a)*r*1.1,z=Math.sin(a)*r;// Keep the immediate house, driveway, and entrance sightlines clear of random trees.
+if(Math.abs(x)<48&&z>-52&&z<64)continue;const s=.8+Math.random()*1.1;d.rotation.y=Math.random()*6;d.scale.setScalar(s);d.position.set(x,1.6*s-.12,z);d.updateMatrix();T.setMatrixAt(n,d.matrix);C.forEach((c,j)=>{d.position.y=(3.6+j*2.1)*s-.12;d.updateMatrix();c.setMatrixAt(n,d.matrix)});n++}
 scene.add(T,...C)}
 
 /* materials + helpers */
