@@ -92,9 +92,9 @@ export function addExteriorLandscaping(THREE, scene) {
     }
   }
   const gravelEntry = mat(0x282b2d, 1);
-  makePlane(5.2, 13.5, gravelEntry, -1.8, 0.028, 14.1);
+  makePlane(5.2, 15, gravelEntry, -1.8, 0.028, 16.4);
   // A fine scatter of volcanic chips softens the edge of the stepping route.
-  for (let i = 0; i < 105; i++) {
+  for (let i = 0; i < 55; i++) {
     const x = -4.25 + seeded() * 4.9;
     const z = 8 + seeded() * 12.2;
     const chip = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09 + seeded() * 0.14, 0), basaltLight);
@@ -104,7 +104,7 @@ export function addExteriorLandscaping(THREE, scene) {
     paverGroup.add(chip);
   }
   for (let i = 0; i < 7; i++) {
-    const z = 9.1 + i * 1.85;
+    const z = 12.0 + i * 1.75;
     const pad = makeBox(1.9, 0.18, 1.42, concrete, -1.8, 0.16, z, paverGroup);
     pad.rotation.y = (seeded() - 0.5) * 0.035;
     makeBox(1.68, 0.025, 0.025, led, -1.8, 0.255, z - 0.68, paverGroup);
@@ -154,7 +154,7 @@ export function addExteriorLandscaping(THREE, scene) {
   // Individual capstones make the retaining wall read as laid basalt.
   for (let i = 0; i < 52; i++) {
     const a = i / 52 * Math.PI * 2;
-    if (a > Math.PI * 0.35 && a < Math.PI * 0.65) continue; // open path-facing entrance
+    if (a > Math.PI * 1.35 && a < Math.PI * 1.65) continue; // open path-facing entrance
     const cap = makeBox(0.78, 0.18, 0.54, basaltLight,
       Math.cos(a) * 7.52, 0.57, Math.sin(a) * 7.52, lounge);
     cap.rotation.y = -a;
@@ -258,7 +258,7 @@ export function addExteriorLandscaping(THREE, scene) {
   scene.add(trailMesh);
 
   // Trail-edge gravel fragments, varied in scale and tone.
-  for (let i = 0; i < 230; i++) {
+  for (let i = 0; i < 125; i++) {
     const t = seeded();
     const p = trailCurve.getPoint(t);
     const tangent = trailCurve.getTangent(t);
@@ -313,8 +313,8 @@ export function addExteriorLandscaping(THREE, scene) {
     scene.add(mossPatch);
   }
   // Trees flank the bends without blocking the route or the overlook sightline.
-  for (let i = 0; i < 19; i++) {
-    const t = 0.08 + i / 19 * 0.83;
+  for (let i = 0; i < 15; i++) {
+    const t = 0.08 + i / 15 * 0.83;
     const p = trailCurve.getPoint(t);
     const tangent = trailCurve.getTangent(t);
     const side = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
@@ -338,8 +338,8 @@ export function addExteriorLandscaping(THREE, scene) {
   ]) addBoulder(x, z, s);
 
   // LOW DARK-METAL SOLAR BOLLARDS, alternating sides of the path.
-  for (let i = 0; i < 17; i++) {
-    const t = 0.045 + i * 0.055;
+  for (let i = 0; i < 15; i++) {
+    const t = 0.04 + i * 0.065;
     const p = trailCurve.getPoint(t);
     const tangent = trailCurve.getTangent(t);
     const side = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
@@ -376,13 +376,13 @@ export function addExteriorLandscaping(THREE, scene) {
     const chair = new THREE.Group();
     chair.position.set(x, 0.38, z);
     overlook.add(chair);
-    makeBox(1.18, 0.14, 1.02, cedar, 0, 0.48, 0.18, chair);
+    makeBox(1.18, 0.14, 1.02, cedar, 0, 0.48, 0, chair);
     makeBox(1.18, 0.12, 0.18, cedarLight, 0, 0.82, -0.35, chair);
-    const back = makeBox(1.18, 1.25, 0.13, cedar, 0, 1.27, -0.48, chair);
-    back.rotation.x = -0.16;
+    const back = makeBox(1.18, 1.25, 0.13, cedar, 0, 1.27, 0.48, chair);
+    back.rotation.x = 0.16;
     for (const lx of [-0.48, 0.48]) {
-      makeBox(0.11, 0.56, 0.11, cedarDark, lx, 0.25, 0.2, chair);
-      makeBox(0.11, 0.56, 0.11, cedarDark, lx, 0.25, -0.52, chair);
+      makeBox(0.11, 0.56, 0.11, cedarDark, lx, 0.25, -0.48, chair);
+      makeBox(0.11, 0.56, 0.11, cedarDark, lx, 0.25, 0.58, chair);
     }
   }
   addChair(-2.5, 0.35);
@@ -422,14 +422,14 @@ export function addExteriorLandscaping(THREE, scene) {
   scene.add(arch);
   const archCurve = new THREE.TorusGeometry(3.25, 0.9, 8, 15, Math.PI);
   const archMesh = new THREE.Mesh(archCurve, basalt);
-  archMesh.position.y = 2.95;
+  archMesh.position.y = 0.9;
   archMesh.castShadow = true;
   archMesh.receiveShadow = true;
   arch.add(archMesh);
   for (let i = 0; i < 9; i++) {
-    const a = Math.PI + i / 8 * Math.PI;
+    const a = i / 8 * Math.PI;
     const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(0.92, 1), i % 2 ? basalt : basaltLight);
-    rock.position.set(Math.cos(a) * 3.15, 1.0 + Math.sin(a) * 2.7, (seeded() - 0.5) * 0.8);
+    rock.position.set(Math.cos(a) * 3.15, 0.9 + Math.sin(a) * 2.7, (seeded() - 0.5) * 0.8);
     rock.scale.set(1.2, 1.05, 1.15);
     rock.castShadow = true;
     arch.add(rock);
