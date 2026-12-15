@@ -33,6 +33,9 @@ button.primary:hover{background:#df5a50}
 #prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);padding:9px 16px;background:#171a1de6;border:1px solid var(--red);font-size:13px;display:none}
 #crosshair{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 7px #000;transform:translate(-50%,-50%);display:none}
 #menu{display:none}
+.summit-action{pointer-events:auto;border:1px solid #ffffff2b;background:#111b;color:#e8e0d6;padding:9px 12px;cursor:pointer;font:600 10px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;transition:background .18s,border-color .18s}
+.summit-action:hover{background:#c94b4229;border-color:#cf675d}
+.summit-action:focus-visible{outline:2px solid #cf675d;outline-offset:3px}
 @media(max-width:560px){.panel{padding:24px}.modes,.places{grid-template-columns:1fr}#hint{font-size:10px;max-width:calc(100vw - 28px);white-space:normal;text-align:center}}
 </style>
 <script type="importmap">
@@ -46,7 +49,7 @@ button.primary:hover{background:#df5a50}
 <div class="sub">A first walk through the place we're building piece by piece. Start outside, look around, and explore the first version of the house.</div>
 <div class="rule"></div><label>Movement style</label><div class="modes"></div>
 <button class="primary" id="start">Enter property</button>
-<div class="note">WASD to move · Mouse to look · E for doors · Esc for places and settings. Click the scene to capture the mouse.</div>
+<div class="note">WASD to move · Mouse to look · E for doors · Esc for places and settings. V for the overlook. Click the scene to capture the mouse.</div>
 </div></section>
 <section class="overlay" id="menu"><div class="panel">
 <div class="kicker">Paused</div><h2>Take a moment</h2>
@@ -55,10 +58,11 @@ button.primary:hover{background:#df5a50}
 <div class="acts"><button id="resume">Resume exploring</button><button id="time"></button><button id="homeButton">Return to home screen</button></div>
 <div class="note">Walk: Space jump · Shift run · E open doors · N day/night. Fly: Space up · C down · Shift faster.</div>
 </div></section>
-<div id="hud"><div id="topbar"><div class="brand">DREAMS &nbsp; / &nbsp; THE HOUSE</div><div id="status">WALK MODE</div></div><div id="crosshair"></div><div id="prompt"></div><div id="hint">WASD move · Shift run · E doors · 1–5 places · N day/night · Esc menu</div></div>
+<div id="hud"><div id="topbar"><div class="brand">DREAMS &nbsp; / &nbsp; THE HOUSE</div><div id="status">WALK MODE</div></div><div id="crosshair"></div><div id="prompt"></div><div id="hint">WASD move · Shift run · E doors · 1–6 places · V overlook · N day/night · Esc menu</div></div>
 <script type="module">
 import * as THREE from 'three';
 import {PointerLockControls} from 'three/addons/controls/PointerLockControls.js';
+import {addDreamsExterior} from './exterior.js';
 const $=i=>document.getElementById(i),L=-3.4,H=4.05,PI=Math.PI;
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
 const glow=t=>new THREE.MeshBasicMaterial({map:t,toneMapped:false});
@@ -163,21 +167,27 @@ box(2,.8,4.9,M.car,0,.85,0,car);box(1.8,.65,2.6,M.car,0,1.55,-.3,car);box(1.84,.
 [-.7,.7].forEach(x=>{[1.05,.95].forEach(y=>box(.55,.05,.06,new THREE.MeshBasicMaterial({color:0xffffff}),x,y,2.47,car));box(.5,.08,.06,new THREE.MeshBasicMaterial({color:0xff2020}),x,1.05,-2.47,car)});
 box(.3,.7,.15,std(0xeeeeee),12.3,1.1,-3);box(.2,.05,.02,new THREE.MeshBasicMaterial({color:0x4dff9a}),12.19,1.3,-3);lamp(0xfff2dd,20,12,9,3.4,0);lamp(0xffe2c0,10,8,2.75,3.4,5.2);
 
-/* site: drive, walk, patio, fire bowl, shrubs */
-flat(10,38,M.drive,9,.005,26);flat(4,3,M.stone,2.5,.01,9.2);for(let i=0;i<6;i++)box(1.25,.09,1.7,M.stone,2.5,.04,11.4+i*1.9,scene);
-flat(17,12,M.stone,0,.015,-13);
-const bowl=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.6,.45,12),M.frame);bowl.position.set(-2,.28,-14);bowl.castShadow=true;scene.add(bowl);
-const ember=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,1),std(0xff7838,{emissive:0xff4b16,emissiveIntensity:2}));ember.position.set(-2,.85,-14);scene.add(ember);
-const fire2=new THREE.PointLight(0xff8b48,2.3,9);fire2.position.set(-2,1.2,-14);scene.add(fire2);
-for(let i=0;i<4;i++){const a=i*PI/2;box(2.8,.6,1.05,M.wall,-2+Math.cos(a)*4,.45,-14+Math.sin(a)*4,scene).rotation.y=-a}
-for(const [x,z] of [[-16,7],[-18,4],[16,7],[18,3],[-14,-15],[15,-16]]){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),std(0x47584a,{roughness:1}));s.position.set(x,.75,z);s.scale.set(1.5,.8,1);s.castShadow=true;scene.add(s)}
+/* exterior landscaping: driveway, cedar deck, fire lounge, trail and overlook */
+const exterior=addDreamsExterior(THREE,scene);
 
 /* UI + places */
 const home=$('home'),menu=$('menu'),hud=$('hud'),cross=$('crosshair'),hint=$('hint'),status=$('status'),prompt=$('prompt');
 let movement='walk',started=false,paused=false,feet=0,vy=0,ground=true,jumpArm=true,bobT=0,bobA=0;const keys={},vel=new THREE.Vector3();
-const PLACES=[{n:'Volcano view',d:'Out front, Three Sisters behind',x:0,z:23,f:0,p:.2},{n:'Great room',d:'Fireplace and glass wall',x:-5,z:2,f:0,p:.03},{n:'Vet darkroom',d:'Radiology workstation',x:2.75,z:1.6,f:0,p:0},{n:'Arcade lounge',d:'Lower level, via the stairs',x:-6,z:3,f:L,p:0},{n:'Garage',d:'GV80 Hybrid and charger',x:9,z:5.5,f:0,p:0}];
+const PLACES=[{n:'Volcano view',d:'Out front, Three Sisters behind',x:0,z:23,f:0,p:.2},{n:'Great room',d:'Fireplace and glass wall',x:-5,z:2,f:0,p:.03},{n:'Vet darkroom',d:'Radiology workstation',x:2.75,z:1.6,f:0,p:0},{n:'Arcade lounge',d:'Lower level, via the stairs',x:-6,z:3,f:L,p:0},{n:'Garage',d:'GV80 Hybrid and charger',x:9,z:5.5,f:0,p:0},{n:'Volcano Trail Overlook',d:'Cedar deck and Three Sisters view',x:-26,z:-106,f:0,p:0}];
 function tp(i){const t=PLACES[i];camera.position.set(t.x,0,t.z);feet=t.f;vy=0;vel.set(0,0,0);camera.rotation.set(t.p,0,0);hud.querySelector('#status').textContent=movement.toUpperCase()+' MODE'}
 PLACES.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=`<strong>${i+1} · ${t.n}</strong><small>${t.d}</small>`;b.onclick=()=>{tp(i);controls.lock()};document.querySelector('.places').appendChild(b)});
+const summitHudButton=document.createElement('button');
+summitHudButton.type='button';
+summitHudButton.className='summit-action';
+summitHudButton.textContent='VOLCANO OVERLOOK';
+summitHudButton.title='Teleport to the Summit Overlook (V)';
+summitHudButton.addEventListener('click',()=>tp(5));
+document.querySelector('#topbar').appendChild(summitHudButton);
+const summitMenuButton=document.createElement('button');
+summitMenuButton.type='button';
+summitMenuButton.textContent='Go to Volcano Trail Overlook';
+summitMenuButton.addEventListener('click',()=>{tp(5);controls.lock()});
+document.querySelector('.acts').insertBefore(summitMenuButton,document.getElementById('resume'));
 document.querySelectorAll('.modes').forEach(m=>[['walk','Walk','Grounded first-person movement'],['fly','Fly','Free movement in every direction']].forEach(([k,a,b])=>{const e=document.createElement('button');e.className='mode';e.dataset.mode=k;e.innerHTML=`<strong>${a}</strong><small>${b}</small>`;e.onclick=()=>setMode(k);m.appendChild(e)}));
 function setMode(k){movement=k;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===k));status.textContent=k.toUpperCase()+' MODE';hint.textContent=k==='fly'?'WASD move · Space up · C down · Shift faster · E doors · Esc menu':'WASD move · Shift run · Space jump · E doors · 1–5 places · N day/night · Esc menu'}
 function enter(){started=true;home.style.display='none';menu.style.display='none';hud.style.display='block';paused=false;tp(0);controls.lock()}
@@ -187,7 +197,7 @@ controls.addEventListener('lock',()=>{cross.style.display='block';menu.style.dis
 controls.addEventListener('unlock',()=>{cross.style.display='none';prompt.style.display='none';if(started){menu.style.display='flex';paused=true}});
 renderer.domElement.addEventListener('click',()=>{if(started&&!controls.isLocked&&!paused)controls.lock()});
 addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&free){free=false;menu.style.display='flex';paused=true}if(!(controls.isLocked||free))return;
- if(e.code==='KeyE'){const d=interact();if(d)d.tt=d.tt?0:1}if(e.code==='KeyN')setTime(mode==='day'?'night':'day');const n=+e.code.replace('Digit','');if(n>=1&&n<=5)tp(n-1)});
+ if(e.code==='KeyE'){const d=interact();if(d)d.tt=d.tt?0:1}if(e.code==='KeyN')setTime(mode==='day'?'night':'day');if(e.code==='KeyV')tp(5);const n=+e.code.replace('Digit','');if(n>=1&&n<=6)tp(n-1)});
 addEventListener('keyup',e=>keys[e.code]=false);
 
 /* fallback when the browser refuses pointer lock: drag to look */
@@ -214,7 +224,7 @@ function update(dt){if(!(controls.isLocked||free))return;
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);
  for(const d of doors){d.t+=(d.tt-d.t)*(1-Math.exp(-5*dt));d.s.off=d.t>(d.gar?.6:.35);if(d.gar)d.g.position.y=2.9*d.t;else d.g.rotation.y=d.base+d.dir*1.7*d.t}
- const t=performance.now()*.001;ember.scale.setScalar(.88+Math.sin(t*5)*.12);fire2.intensity=2+Math.sin(t*8)*.35;fire1.intensity=13+Math.sin(t*9)*2+Math.random();renderer.render(scene,camera)}
+ const t=performance.now()*.001;exterior.ember.scale.setScalar(.88+Math.sin(t*5)*.12);exterior.fireLight.intensity=2+Math.sin(t*8)*.35;fire1.intensity=13+Math.sin(t*9)*2+Math.random();renderer.render(scene,camera)}
 setTime('day');setMode('walk');tp(0);animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
