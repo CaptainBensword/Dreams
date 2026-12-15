@@ -81,6 +81,7 @@ button.primary:hover{background:#df5a50}
 <script type="module">
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { addExteriorLandscaping } from './exterior.js';
 
 const mount=document.getElementById('scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb8c6cc);scene.fog=new THREE.Fog(0xb8c6cc,65,190);
@@ -133,20 +134,22 @@ for(const x of [-11,11]){box(.18,.65,.18,mats.warm,x,3.1,7.9,house)}
 // Solar array on roof
 for(let i=0;i<5;i++){const p=box(2.65,.08,3.3,new THREE.MeshStandardMaterial({color:0x24445a,metalness:.7,roughness:.28}),-8+i*3.3,7.64,-3.1,house);p.rotation.x=-.04}
 // Patio and fire bowl
-plane(17,12,mats.stone,0,.015,-13);
-const fire=new THREE.Group();scene.add(fire);
+const oldPatio = plane(17,12,mats.stone,0,.015,-13); oldPatio.visible=false;
+const fire=new THREE.Group();scene.add(fire);fire.visible=false;
 const bowl=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.6,.45,12),mats.frame);bowl.position.set(-2,.28,-14);bowl.castShadow=true;fire.add(bowl);
 const ember=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,1),new THREE.MeshStandardMaterial({color:0xff7838,emissive:0xff4b16,emissiveIntensity:2}));ember.position.set(-2,.85,-14);fire.add(ember);
-const fireLight=new THREE.PointLight(0xff8b48,2.3,9);fireLight.position.set(-2,1.2,-14);scene.add(fireLight);
-for(let i=0;i<4;i++){const a=i*Math.PI/2;const seat=box(2.8,.6,1.05,mats.wall,-2+Math.cos(a)*4,.45,-14+Math.sin(a)*4);seat.rotation.y=-a}
+const fireLight=new THREE.PointLight(0xff8b48,2.3,9);fireLight.position.set(-2,1.2,-14);scene.add(fireLight);fireLight.visible=false;
+for(let i=0;i<4;i++){const a=i*Math.PI/2;const seat=box(2.8,.6,1.05,mats.wall,-2+Math.cos(a)*4,.45,-14+Math.sin(a)*4);seat.visible=false;seat.rotation.y=-a}
 // A restrained row of low shrubs to frame the lot without filling it.
 const shrubMat=new THREE.MeshStandardMaterial({color:0x47584a,roughness:1});
 for(const [x,z] of [[-16,7],[-18,4],[16,7],[18,3],[-14,-15],[15,-16]]){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),shrubMat);s.position.set(x,.75,z);s.scale.set(1.5,.8,1);s.castShadow=true;scene.add(s)}
 // distant low horizon and soft sky disc
 const horizon=new THREE.Mesh(new THREE.CylinderGeometry(0,0,1),mats.ground);horizon.visible=false;
 const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(3,24,16),new THREE.MeshBasicMaterial({color:0xf5c38c}));sunDisc.position.set(-48,29,-100);scene.add(sunDisc);
+const exterior=addExteriorLandscaping(THREE,scene);
 const home=document.getElementById('home'),menu=document.getElementById('menu'),hud=document.getElementById('hud'),cross=document.getElementById('crosshair'),hint=document.getElementById('hint'),status=document.getElementById('status');
 let movement='walk',started=false,paused=false,velocityY=0;const keys={};
+exterior.mountWaypoint({camera,controls,menu});
 const playerRadius=.48;
 const solidAreas=[
  {minX:-12.5,maxX:12.5,minZ:-7.5,maxZ:7.5},
