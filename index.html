@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dreams — The House</title>
+<meta name="theme-color" content="#171a1d">
+<style>
+:root{color-scheme:dark;--ink:#f2eee7;--muted:#a7a49e;--red:#c94b42;--panel:rgba(19,22,25,.9)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171a1d;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+canvas{display:block}#scene{position:fixed;inset:0}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(9,12,15,.78),rgba(9,12,15,.22)),linear-gradient(0deg,rgba(8,10,12,.35),transparent 55%);z-index:3}
+.panel{width:min(540px,calc(100vw - 36px));padding:38px;background:var(--panel);border:1px solid rgba(255,255,255,.13);box-shadow:0 28px 90px #0008;backdrop-filter:blur(18px)}
+.kicker{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#d17b70;font-weight:700}
+h1{font-size:clamp(42px,8vw,68px);line-height:.95;letter-spacing:-.065em;margin:15px 0 12px;font-weight:650}
+.sub{color:#c0bdb6;line-height:1.6;font-size:14px;max-width:390px}
+.rule{height:1px;background:#ffffff20;margin:27px 0}
+label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:#aaa69f;margin-bottom:10px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mode{border:1px solid #ffffff2a;background:#ffffff08;color:var(--ink);padding:14px;text-align:left;cursor:pointer;font:inherit;transition:.18s}
+.mode strong{display:block;font-size:14px;margin-bottom:4px}.mode small{font-size:11px;color:#aaa69f}
+.mode.active{border-color:#cf675d;background:#c94b421b}
+button.primary{width:100%;margin-top:18px;padding:15px 18px;border:0;background:#c94b42;color:white;font:700 12px inherit;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+button.primary:hover{background:#df5a50}
+.note{font-size:11px;color:#8e8c87;margin-top:14px;line-height:1.5}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2;display:none}
+#topbar{position:absolute;top:20px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#f4eee4;text-shadow:0 2px 12px #000}
+#status{font-size:11px;color:#e8e0d6;background:#111a;padding:9px 12px;border:1px solid #fff2;letter-spacing:.08em}
+#hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);padding:10px 14px;background:#111b;border:1px solid #fff2;color:#d8d2c8;font-size:11px;white-space:nowrap}
+#crosshair{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 7px #000;transform:translate(-50%,-50%);display:none}
+#menu{display:none}
+#menu .panel{width:min(430px,calc(100vw - 36px))}
+#menu h2{font-size:28px;letter-spacing:-.04em;margin:10px 0}
+.menu-actions{display:grid;gap:8px;margin-top:20px}
+.menu-actions button{padding:13px 14px;text-align:left;border:1px solid #ffffff24;background:#ffffff08;color:#eee;font:inherit;cursor:pointer}
+.menu-actions button:hover{background:#ffffff17}
+#toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:5;background:#171a1de8;border:1px solid #fff3;padding:10px 14px;font-size:12px;color:#eee;display:none}
+@media(max-width:560px){.panel{padding:25px}.modes{grid-template-columns:1fr}#hint{font-size:10px;max-width:calc(100vw - 28px);white-space:normal;text-align:center}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<section class="overlay" id="home">
+ <div class="panel">
+  <div class="kicker">Dreams / Property 001</div>
+  <h1>The<br>House</h1>
+  <div class="sub">A first walk through the place we're building piece by piece. Start outside, look around, and explore the first version of the house.</div>
+  <div class="rule"></div>
+  <label>Movement style</label>
+  <div class="modes">
+   <button class="mode active" data-mode="walk"><strong>Walk</strong><small>Grounded first-person movement</small></button>
+   <button class="mode" data-mode="fly"><strong>Fly</strong><small>Free movement in every direction</small></button>
+  </div>
+  <button class="primary" id="start">Enter property</button>
+  <div class="note">WASD to move · Mouse to look · Esc to open settings. Click the scene to capture the mouse.</div>
+ </div>
+</section>
+<section class="overlay" id="menu">
+ <div class="panel">
+  <div class="kicker">Paused</div><h2>Take a moment</h2>
+  <div class="sub">Change how you move, or head back into the property.</div>
+  <div class="rule"></div>
+  <label>Movement style</label>
+  <div class="modes">
+   <button class="mode active" data-mode="walk"><strong>Walk</strong><small>Grounded first-person movement</small></button>
+   <button class="mode" data-mode="fly"><strong>Fly</strong><small>Free movement in every direction</small></button>
+  </div>
+  <div class="menu-actions">
+   <button id="resume">Resume exploring</button>
+   <button id="homeButton">Return to home screen</button>
+  </div>
+  <div class="note">Fly mode: Space up · C down · Shift faster. Walk mode: Space to jump.</div>
+ </div>
+</section>
+<div id="hud"><div id="topbar"><div class="brand">DREAMS &nbsp; / &nbsp; THE HOUSE</div><div id="status">WALK MODE</div></div><div id="crosshair"></div><div id="hint">WASD move · Mouse look · Shift run · Esc settings</div></div>
+<div id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+
+const mount=document.getElementById('scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb8c6cc);scene.fog=new THREE.Fog(0xb8c6cc,65,190);
+const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,350);camera.position.set(0,2,17);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+const controls=new PointerLockControls(camera,renderer.domElement);controls.pointerSpeed=.8;
+scene.add(new THREE.HemisphereLight(0xe8f0f4,0x645c50,1.55));
+const sun=new THREE.DirectionalLight(0xffdfb5,2.4);sun.position.set(-28,42,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const mats={ground:new THREE.MeshStandardMaterial({color:0x85877b,roughness:1}),drive:new THREE.MeshStandardMaterial({color:0x484b4c,roughness:.94}),wall:new THREE.MeshStandardMaterial({color:0x292d32,roughness:.82}),wood:new THREE.MeshStandardMaterial({color:0x8b5939,roughness:.8}),roof:new THREE.MeshStandardMaterial({color:0x171b20,roughness:.42,metalness:.55}),glass:new THREE.MeshPhysicalMaterial({color:0x9eb9c1,metalness:.12,roughness:.12,transparent:true,opacity:.34,transmission:.35,thickness:.4}),frame:new THREE.MeshStandardMaterial({color:0x171a1d,metalness:.6,roughness:.35}),stone:new THREE.MeshStandardMaterial({color:0x5d5d59,roughness:1}),warm:new THREE.MeshStandardMaterial({color:0xf4c58a,emissive:0xffa54c,emissiveIntensity:1.2}),white:new THREE.MeshStandardMaterial({color:0xd9d8d0,roughness:.8})};
+function box(w,h,d,mat,x,y,z,group=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m}
+function plane(w,d,mat,x,y,z,group=scene){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;group.add(m);return m}
+function windowPane(w,h,x,y,z){box(w,h,.12,mats.frame,x,y,z);box(w-.12,h-.12,.035,mats.glass,x,y,z+.075);box(.045,h-.08,.04,mats.frame,x,y,z+.105);box(w-.08,.045,.04,mats.frame,x,y,z+.105)}
+// A broad, deliberately simple flat site. The property is the focus for this first build.
+plane(300,300,mats.ground,0,-.12,0);
+for(let i=-5;i<=5;i++){for(let j=-5;j<=5;j++){if((i+j)%2===0)continue;const patch=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({color:0x898b80,roughness:1}));patch.rotation.x=-Math.PI/2;patch.position.set(i*25,-.105,j*25);scene.add(patch)}}
+plane(15,38,mats.drive,0,.005,18);
+const house=new THREE.Group();scene.add(house);
+// Main two-storey mass and warm timber accent volume
+box(25,7.1,15,mats.wall,0,3.55,0,house);
+box(12,6.6,9,mats.wood,-6,3.3,-7,house);
+box(25.8,.28,15.8,mats.frame,0,7.18,0,house);
+box(25.8,.2,15.8,mats.wood,0,7.38,0,house);
+// Low-pitch roof slabs
+const roof1=box(26,.35,9,mats.roof,0,7.85,-3.2,house);roof1.rotation.x=-.11;
+const roof2=box(26,.35,8,mats.roof,0,7.85,5.1,house);roof2.rotation.x=.11;
+box(12,.35,10,mats.roof,-6,7.1,-7,house);
+// Front glazing and black mullions
+for(const x of [-9,-4,2,8])windowPane(4.6,4.9,x,3.55,7.58);
+for(const x of [-8,0,8])windowPane(6.2,2.5,x,6.0,7.58);
+for(const x of [-8,-2,4,10])windowPane(4.1,2.8,x,10.0,7.58);
+// Garage volume and door
+box(8.5,4.1,7.5,mats.wall,8.2,2.05,-11,house);
+box(7.3,3.2,.22,mats.frame,8.2,1.8,-7.18,house);
+for(let y=.55;y<3.1;y+=.52)box(7.05,.055,.06,mats.stone,8.2,y,-7.04,house);
+box(8.8,.22,8,mats.roof,8.2,4.2,-11,house);
+// Entry, porch and deck
+box(8,.25,4,mats.wood,-1,.2,9.5,house);box(8,.18,4,mats.frame,-1,.42,9.5,house);
+box(1.7,3.6,.16,mats.wood,-1.8,1.8,7.62,house);
+box(1.15,2.6,.08,mats.glass,-1.8,1.8,7.52,house);
+for(let x=-5;x<=3;x+=2)box(.07,.85,.07,mats.frame,x,.85,11.35,house);
+box(8,.07,.07,mats.frame,-1,.85,11.35,house);
+// Upper balcony with glass balustrade
+box(11,.22,3,mats.wood,3,7.6,9.3,house);
+box(11,.95,.12,mats.glass,3,8.15,10.72,house);box(.12,.95,3,mats.glass,-2.45,8.15,9.3,house);box(.12,.95,3,mats.glass,8.45,8.15,9.3,house);
+for(let x=-2;x<=8;x+=2)box(.045,.95,.045,mats.frame,x,8.15,10.8,house);
+// Stone base, side windows and subtle exterior lights
+box(25.2,.75,15.2,mats.stone,0,.38,0,house);
+for(const x of [-11,11]){box(.18,.65,.18,mats.warm,x,3.1,7.9,house)}
+// Solar array on roof
+for(let i=0;i<5;i++){const p=box(2.65,.09,3.3,new THREE.MeshStandardMaterial({color:0x172d40,metalness:.75,roughness:.25}),-8+i*3.3,8.13,-3.1,house);p.rotation.x=-.11}
+// Patio and fire bowl
+plane(17,12,mats.stone,0,.015,-13);
+const fire=new THREE.Group();scene.add(fire);
+const bowl=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.6,.45,12),mats.frame);bowl.position.set(-2,.28,-14);bowl.castShadow=true;fire.add(bowl);
+const ember=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,1),new THREE.MeshStandardMaterial({color:0xff7838,emissive:0xff4b16,emissiveIntensity:2}));ember.position.set(-2,.85,-14);fire.add(ember);
+const fireLight=new THREE.PointLight(0xff8b48,2.3,9);fireLight.position.set(-2,1.2,-14);scene.add(fireLight);
+for(let i=0;i<4;i++){const a=i*Math.PI/2;const seat=box(2.8,.6,1.05,mats.wall,-2+Math.cos(a)*4,.45,-14+Math.sin(a)*4);seat.rotation.y=-a}
+// A restrained row of low shrubs to frame the lot without filling it.
+const shrubMat=new THREE.MeshStandardMaterial({color:0x47584a,roughness:1});
+for(const [x,z] of [[-16,7],[-18,4],[16,7],[18,3],[-14,-15],[15,-16]]){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),shrubMat);s.position.set(x,.75,z);s.scale.set(1.5,.8,1);s.castShadow=true;scene.add(s)}
+// distant low horizon and soft sky disc
+const horizon=new THREE.Mesh(new THREE.CylinderGeometry(0,0,1),mats.ground);horizon.visible=false;
+const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(3,24,16),new THREE.MeshBasicMaterial({color:0xf5c38c}));sunDisc.position.set(-48,29,-100);scene.add(sunDisc);
+const home=document.getElementById('home'),menu=document.getElementById('menu'),hud=document.getElementById('hud'),cross=document.getElementById('crosshair'),hint=document.getElementById('hint'),status=document.getElementById('status');
+let movement='walk',started=false,paused=false,velocityY=0;const keys={};
+function setMode(mode){movement=mode;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));status.textContent=mode.toUpperCase()+' MODE';hint.textContent=mode==='fly'?'WASD move · Space up · C down · Shift faster · Esc settings':'WASD move · Mouse look · Shift run · Space jump · Esc settings'}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+function enter(){started=true;home.style.display='none';menu.style.display='none';hud.style.display='block';paused=false;controls.lock()}
+document.getElementById('start').addEventListener('click',enter);
+document.getElementById('resume').addEventListener('click',()=>{menu.style.display='none';controls.lock()});
+document.getElementById('homeButton').addEventListener('click',()=>{controls.unlock();menu.style.display='none';hud.style.display='none';home.style.display='flex';started=false;camera.position.set(0,2,17);camera.lookAt(0,4,0)});
+controls.addEventListener('lock',()=>{cross.style.display='block';menu.style.display='none';paused=false});
+controls.addEventListener('unlock',()=>{cross.style.display='none';if(started){menu.style.display='flex';paused=true}});
+renderer.domElement.addEventListener('click',()=>{if(started&&!controls.isLocked&&!paused)controls.lock()});
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&started&&!controls.isLocked){menu.style.display='flex'}});
+addEventListener('keyup',e=>keys[e.code]=false);
+const clock=new THREE.Clock();let jumpReady=true;
+function update(dt){if(!controls.isLocked)return;const fast=keys.ShiftLeft||keys.ShiftRight;const speed=movement==='fly'?(fast?17:8):(fast?7.5:4.4);
+const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,camera.up).negate().normalize();
+const move=new THREE.Vector3();if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);if(keys.KeyD||keys.ArrowRight)move.add(right);if(keys.KeyA||keys.ArrowLeft)move.sub(right);if(move.lengthSq())move.normalize();
+if(movement==='fly'){controls.getObject().position.addScaledVector(move,speed*dt);if(keys.Space)camera.position.y+=speed*dt;if(keys.KeyC||keys.ControlLeft)camera.position.y-=speed*dt;camera.position.y=Math.max(.5,Math.min(45,camera.position.y))}
+else{const floor=1.72;if(keys.Space&&jumpReady&&camera.position.y<=floor+.05){velocityY=5.2;jumpReady=false}if(!keys.Space)jumpReady=true;velocityY-=14*dt;camera.position.y+=velocityY*dt;if(camera.position.y<floor){camera.position.y=floor;velocityY=0}controls.getObject().position.addScaledVector(move,speed*dt)}
+// Keep the first build centered on the property while leaving plenty of flat room to roam.
+camera.position.x=THREE.MathUtils.clamp(camera.position.x,-125,125);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-125,125);
+}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);const t=performance.now()*.001;ember.scale.setScalar(.88+Math.sin(t*5)*.12);fireLight.intensity=2+Math.sin(t*8)*.35;renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
