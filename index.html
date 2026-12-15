@@ -56,7 +56,7 @@ button.primary:hover{background:#df5a50}
 <label style="margin-top:18px">Go to (or press 1–5)</label><div class="places"></div>
 <div class="rule"></div><label>Movement style</label><div class="modes"></div>
 <div class="acts"><button id="resume">Resume exploring</button><button id="time"></button><button id="homeButton">Return to home screen</button></div>
-<div class="note">Walk: Space jump · Shift run · E open doors · N day/night. Fly: Space up · C down · Shift faster.</div>
+<div class="note">Walk: Space jump · Shift run · E doors · N day/night. Fly: Space up · C down · Shift faster. Places: 1–6 · V overlook.</div>
 </div></section>
 <div id="hud"><div id="topbar"><div class="brand">DREAMS &nbsp; / &nbsp; THE HOUSE</div><div id="status">WALK MODE</div></div><div id="crosshair"></div><div id="prompt"></div><div id="hint">WASD move · Shift run · E doors · 1–6 places · V overlook · N day/night · Esc menu</div></div>
 <script type="module">
@@ -173,7 +173,7 @@ const exterior=addDreamsExterior(THREE,scene);
 /* UI + places */
 const home=$('home'),menu=$('menu'),hud=$('hud'),cross=$('crosshair'),hint=$('hint'),status=$('status'),prompt=$('prompt');
 let movement='walk',started=false,paused=false,feet=0,vy=0,ground=true,jumpArm=true,bobT=0,bobA=0;const keys={},vel=new THREE.Vector3();
-const PLACES=[{n:'Volcano view',d:'Out front, Three Sisters behind',x:0,z:23,f:0,p:.2},{n:'Great room',d:'Fireplace and glass wall',x:-5,z:2,f:0,p:.03},{n:'Vet darkroom',d:'Radiology workstation',x:2.75,z:1.6,f:0,p:0},{n:'Arcade lounge',d:'Lower level, via the stairs',x:-6,z:3,f:L,p:0},{n:'Garage',d:'GV80 Hybrid and charger',x:9,z:5.5,f:0,p:0},{n:'Volcano Trail Overlook',d:'Cedar deck and Three Sisters view',x:-26,z:-106,f:0,p:0}];
+const PLACES=[{n:'Front arrival',d:'Main entrance and driveway approach',x:0,z:23,f:0,p:.2},{n:'Great room',d:'Fireplace and glass wall',x:-5,z:2,f:0,p:.03},{n:'Vet darkroom',d:'Radiology workstation',x:2.75,z:1.6,f:0,p:0},{n:'Arcade lounge',d:'Lower level, via the stairs',x:-6,z:3,f:L,p:0},{n:'Garage',d:'GV80 Hybrid and charger',x:9,z:5.5,f:0,p:0},{n:'Volcano Trail Overlook',d:'Cedar deck and Three Sisters view',x:-26,z:-106,f:0,p:0}];
 function tp(i){const t=PLACES[i];camera.position.set(t.x,0,t.z);feet=t.f;vy=0;vel.set(0,0,0);camera.rotation.set(t.p,0,0);hud.querySelector('#status').textContent=movement.toUpperCase()+' MODE'}
 PLACES.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=`<strong>${i+1} · ${t.n}</strong><small>${t.d}</small>`;b.onclick=()=>{tp(i);controls.lock()};document.querySelector('.places').appendChild(b)});
 const summitHudButton=document.createElement('button');
