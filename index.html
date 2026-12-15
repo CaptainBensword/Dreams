@@ -130,7 +130,7 @@ for(let x=-2;x<=8;x+=2)box(.045,.95,.045,mats.frame,x,8.15,10.8,house);
 box(25.2,.75,15.2,mats.stone,0,.38,0,house);
 for(const x of [-11,11]){box(.18,.65,.18,mats.warm,x,3.1,7.9,house)}
 // Solar array on roof
-for(let i=0;i<5;i++){const p=box(2.65,.09,3.3,new THREE.MeshStandardMaterial({color:0x172d40,metalness:.75,roughness:.25}),-8+i*3.3,8.13,-3.1,house);p.rotation.x=-.11}
+for(let i=0;i<5;i++){const p=box(2.65,.09,3.3,new THREE.MeshStandardMaterial({color:0x172d40,metalness:.75,roughness:.25}),-8+i*3.3,13.18,-3.1,house);p.rotation.x=-.11}
 // Patio and fire bowl
 plane(17,12,mats.stone,0,.015,-13);
 const fire=new THREE.Group();scene.add(fire);
