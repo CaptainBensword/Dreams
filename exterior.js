@@ -421,5 +421,50 @@ export function addDreamsExterior(THREE, scene) {
   overlookGlow.position.set(-26, 2.2, -109);
   scene.add(overlookGlow);
 
+
+  // FRONT-OF-DRIVE MAILBOX — dark metal housing on a warm cedar post.
+  const mailbox = new THREE.Group();
+  mailbox.name = 'Talon property mailbox';
+  mailbox.position.set(15.5, 0, 12.3);
+  scene.add(mailbox);
+  const postMat = mat(0x49372b, 0.86);
+  const mailboxMetal = mat(0x20262b, 0.38, 0.72);
+  const flagMat = mat(0x9f4138, 0.48, 0.35);
+  box(0.16, 1.62, 0.16, postMat, 0, 0.81, 0, mailbox);
+  box(0.7, 0.12, 0.72, cedarDark, 0, 0.17, 0, mailbox);
+  box(1.02, 0.56, 0.66, mailboxMetal, 0, 1.78, 0, mailbox);
+  box(1.04, 0.08, 0.68, metal, 0, 2.08, 0, mailbox);
+  box(0.94, 0.06, 0.6, basaltLight, 0, 1.47, 0, mailbox);
+  // Front-facing inset and small property number plate.
+  box(0.78, 0.28, 0.025, cedarDark, 0, 1.77, 0.345, mailbox);
+  const plateCanvas = document.createElement('canvas');
+  plateCanvas.width = 256;
+  plateCanvas.height = 96;
+  const plateCtx = plateCanvas.getContext('2d');
+  plateCtx.fillStyle = '#252a2d';
+  plateCtx.fillRect(0, 0, 256, 96);
+  plateCtx.fillStyle = '#e8dfd2';
+  plateCtx.textAlign = 'center';
+  plateCtx.font = '700 54px Georgia, serif';
+  plateCtx.fillText('001', 128, 66);
+  const plateTexture = new THREE.CanvasTexture(plateCanvas);
+  plateTexture.colorSpace = THREE.SRGBColorSpace;
+  const plate = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.72, 0.27),
+    new THREE.MeshBasicMaterial({ map: plateTexture, toneMapped: false })
+  );
+  plate.position.set(0, 1.77, 0.362);
+  mailbox.add(plate);
+  // Raised side flag, visible from the front approach.
+  const flagRod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.72, 8), metal);
+  flagRod.rotation.z = Math.PI / 2;
+  flagRod.position.set(-0.52, 1.88, 0.02);
+  mailbox.add(flagRod);
+  box(0.34, 0.14, 0.04, flagMat, -0.72, 2.19, 0.03, mailbox);
+  // Warm low marker light makes the post legible at night.
+  const mailboxLight = new THREE.PointLight(0xffbd82, 0.38, 3.5);
+  mailboxLight.position.set(0.75, 1.3, 0.2);
+  mailbox.add(mailboxLight);
+
   return { ember, fireLight };
 }
