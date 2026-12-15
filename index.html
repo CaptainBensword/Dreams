@@ -68,7 +68,7 @@ button.primary:hover{background:#df5a50}
 </div></section>
 <section class="overlay" id="menu"><div class="panel">
 <div class="kicker">Paused</div><h2>Take a moment</h2>
-<label style="margin-top:18px">Go to (or press 1–5)</label><div class="places"></div>
+<label style="margin-top:18px">Go to (or press 1–6)</label><div class="places"></div>
 <div class="rule"></div><label>Movement style</label><div class="modes"></div>
 <div class="acts"><button id="resume">Resume exploring</button><button id="time"></button><button id="homeButton">Return to home screen</button></div>
 <div class="note">Walk: Space jump · Shift run · E doors · N day/night. Fly: Space up · C down · Shift faster. Places: 1–6 · V overlook.</div>
@@ -85,7 +85,7 @@ button.primary:hover{background:#df5a50}
   </div>
  </div>
 </section>
-<div id="hud"><div id="topbar"><div class="brand">DREAMS &nbsp; / &nbsp; THE HOUSE</div><div id="status">WALK MODE</div></div><div id="crosshair"></div><div id="prompt"></div><div id="hint">WASD move · Shift run · E doors / arcade · 1–6 places · V overlook · N day/night · Esc menu</div></div>
+<div id="hud"><div id="topbar"><div class="brand">DREAMS &nbsp; / &nbsp; THE HOUSE</div><div id="status">WALK MODE</div></div><div id="crosshair"></div><div id="prompt"></div><div id="hint">WASD move · Shift run · E doors / arcade · 1–6 places · E arcade games · V overlook · N day/night · Esc menu</div></div>
 <script type="module">
 import * as THREE from 'three';
 import {PointerLockControls} from 'three/addons/controls/PointerLockControls.js';
@@ -274,7 +274,7 @@ function openArcade(machine){
  startArcade(machine);
 }
 function closeArcade(){
- arcadeOpen=false;arcadeOverlay.style.display='none';arcadeKeys.Space=false;
+ arcadeOpen=false;arcadeOverlay.style.display='none';for(const code of Object.keys(arcadeKeys))arcadeKeys[code]=false;
  menu.style.display='flex';paused=true;
 }
 $('arcadeClose').addEventListener('click',closeArcade);
