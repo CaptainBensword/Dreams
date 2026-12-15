@@ -231,8 +231,8 @@ export function addDreamsExterior(THREE, scene) {
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), bulbMat);
       bulb.position.copy(p);
       lounge.add(bulb);
-      if (j === 2 || j === 4) {
-        const glow = new THREE.PointLight(0xffbb79, 0.32, 3.8);
+      if (j === 2) {
+        const glow = new THREE.PointLight(0xffbb79, 0.28, 3.8);
         glow.position.copy(p);
         lounge.add(glow);
       }
@@ -329,9 +329,12 @@ export function addDreamsExterior(THREE, scene) {
     const cap = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), bulbMat);
     cap.position.set(pos.x, 0.82, pos.z);
     scene.add(cap);
-    const glow = new THREE.PointLight(0xffb66f, 0.34, 4.8);
-    glow.position.set(pos.x, 0.92, pos.z);
-    scene.add(glow);
+    // Only every fourth bollard casts a real light; all bollard caps stay emissive.
+    if (i % 4 === 0) {
+      const glow = new THREE.PointLight(0xffb66f, 0.32, 4.8);
+      glow.position.set(pos.x, 0.92, pos.z);
+      scene.add(glow);
+    }
   }
 
   // SUMMIT OVERLOOK — a small cedar platform with two chairs facing the peaks.
