@@ -651,11 +651,11 @@ function updatePlayer(dt){
  if(brake)longitudinal-=state.speed>.7?13.5:state.speed>-.7?4.6:-8.5;
  const rollingResistance=Math.abs(state.speed)>.04?Math.sign(state.speed)*(.22+.00048*state.speed*state.speed):0;
  longitudinal-=rollingResistance;
- if(state.damage>70)longitudinal-=Math.sign(state.speed||1)*.35;
+ if(state.damage>70&&Math.abs(state.speed)>.05)longitudinal-=Math.sign(state.speed)*.35;
  state.speed=clamp(state.speed+longitudinal*dt,-7,vmax);
- const steeringMax=(.47/(1+state.speed*.052))*state.steerSensitivity;
+ const steeringMax=(.47/(1+Math.abs(state.speed)*.052))*state.steerSensitivity;
  const steerTarget=steerInput*steeringMax;
- state.steerAngle+=(steerTarget-state.steerAngle)*Math.min(1,dt*(5.5+state.speed*.035));
+ state.steerAngle+=(steerTarget-state.steerAngle)*Math.min(1,dt*(5.5+Math.abs(state.speed)*.035));
  const v=Math.abs(state.speed);
  let requestedYaw=(state.speed/2.72)*Math.tan(state.steerAngle);
  const gripMax=(traction*9.81)/Math.max(2,v);
