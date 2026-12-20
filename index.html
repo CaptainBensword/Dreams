@@ -78,7 +78,6 @@
   <div class="fineprint">A DRIVING GAME WITH A SIMULATED EMS LEVITATION AND LINEAR MOTOR SYSTEM. KEEP THE POD CLEAR OF TRAFFIC AND HAZARDS.</div>
  </div>
 </div>
-<div id="pauseBanner">PAUSED</div>
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -141,6 +140,25 @@ function makeRoadChunk(i){
  scene.add(g);roadChunks.push(g);
 }
 for(let i=0;i<CHUNK_COUNT;i++)makeRoadChunk(i);
+
+
+const rampPath=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(25,-.02,-35),new THREE.Vector3(23,-.02,-80),
+ new THREE.Vector3(19,-.02,-135),new THREE.Vector3(13,-.02,-200),
+ new THREE.Vector3(8,-.02,-265)
+]);
+const rampGroup=new THREE.Group();
+for(let i=0;i<25;i++){
+ const t=(i+.5)/25,point=rampPath.getPoint(t),tangent=rampPath.getTangent(t);
+ const yaw=Math.atan2(-tangent.x,-tangent.z);
+ const slab=box(8,.9,12,mats.road);slab.position.copy(point);slab.position.y=-.46;slab.rotation.y=yaw;rampGroup.add(slab);
+ for(const side of [-1,1]){
+  const rail=box(.22,.35,12,mats.rail);
+  const offset=new THREE.Vector3(side*4.05,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+  rail.position.set(point.x+offset.x,-.17,point.z+offset.z);rail.rotation.y=yaw;rampGroup.add(rail);
+ }
+}
+scene.add(rampGroup);
 
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(2400,2200),new THREE.MeshStandardMaterial({color:0x0b2027,roughness:1,metalness:.1}));
 ground.rotation.x=-Math.PI/2;ground.position.set(0,-13,-700);scene.add(ground);
