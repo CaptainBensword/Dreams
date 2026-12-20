@@ -314,6 +314,19 @@ function makeRoad(){
  const cm=new THREE.Mesh(cg,M.yellow);cm.receiveShadow=true;scene.add(cm);
 }
 makeRoad();
+function addGuardrails(){
+ for(const side of [-1,1]){
+  const points=[];
+  for(let z=680;z>-60000;z-=18){
+   const p=roadPoint(z,side*(ROAD_HALF+.48));
+   points.push(new THREE.Vector3(p.x,p.y+1.02,p.z));
+  }
+  const curve=new THREE.CatmullRomCurve3(points,false,'centripetal',.35);
+  const rail=new THREE.Mesh(new THREE.TubeGeometry(curve,points.length*2,.085,7,false),M.metal);
+  rail.castShadow=true;rail.receiveShadow=true;scene.add(rail);
+ }
+}
+addGuardrails();
 
 function addTerrainTrees(){
  const count=2200,cone1=new THREE.ConeGeometry(3.3,7.4,7),cone2=new THREE.ConeGeometry(2.55,6.4,7),
@@ -578,14 +591,14 @@ function makeCollisionEffect(){
 }
 const state={
  mode:'home',x:0,z:0,yaw:0,yawRate:0,speed:0,steerAngle:0,slipAngle:0,distance:0,
- time:0,damage:0,destroyed:0,collisionCooldown:0,toastTime:0,handbrake:false,offroad:false,
+ time:0,damage:0,destroyed:0,collisionCooldown:0,railCooldown:0,toastTime:0,handbrake:false,offroad:false,
  steerSensitivity:1,traction:true,shake:0,boostFlash:0,cameraMode:'chase',skidTimer:0
 };
 const keys=Object.create(null);
 function placePlayer(){
  state.z=0;state.x=roadCenter(0)+2.85;state.yaw=roadYaw(0);state.yawRate=0;state.speed=0;
  state.steerAngle=0;state.slipAngle=0;state.distance=0;state.time=0;state.damage=0;
- state.collisionCooldown=0;state.handbrake=false;state.offroad=false;state.shake=0;state.skidTimer=0;state.destroyed=0;$('smashCount').textContent='0 OBJECTS BROKEN';
+ state.collisionCooldown=0;state.railCooldown=0;state.handbrake=false;state.offroad=false;state.shake=0;state.skidTimer=0;state.destroyed=0;$('smashCount').textContent='0 OBJECTS BROKEN';
  player.position.set(state.x,roadHeight(state.z)+.03,state.z);player.rotation.set(0,-state.yaw,0);player.userData.headGlow.intensity=1.4;
 }
 function toast(text){
@@ -668,8 +681,21 @@ function updatePlayer(dt){
  const travelYaw=state.yaw+state.slipAngle;
  state.x+=Math.sin(travelYaw)*state.speed*dt;
  state.z-=Math.cos(travelYaw)*state.speed*dt;
- const roadOffset=state.x-roadCenter(state.z);
+ let roadOffset=state.x-roadCenter(state.z);
  state.offroad=Math.abs(roadOffset)>ROAD_HALF-.65;
+ if(Math.abs(roadOffset)>ROAD_HALF+.48){
+  const side=Math.sign(roadOffset);
+  state.x=roadCenter(state.z)+side*(ROAD_HALF+.48);
+  state.speed*=.72;
+  state.yawRate-=side*.18;
+  state.shake=Math.max(state.shake,.28);
+  if(state.railCooldown<=0){
+   state.damage=Math.min(100,state.damage+5);
+   state.railCooldown=.6;
+   toast('GUARDRAIL IMPACT');
+  }
+  roadOffset=state.x-roadCenter(state.z);
+ }
  if(state.offroad){
   state.speed*=Math.max(0,1-dt*(1.05+(Math.abs(roadOffset)-ROAD_HALF)*.12));
   state.damage=Math.min(100,state.damage+dt*(Math.abs(state.speed)>17?1.25:.25));
@@ -809,6 +835,7 @@ function update(dt){
  updateFragments(dt);
  updateSnow(dt);
  if(state.collisionCooldown>0)state.collisionCooldown-=dt;
+ if(state.railCooldown>0)state.railCooldown-=dt;
  if(state.toastTime>0){state.toastTime-=dt;if(state.toastTime<=0)$('toast').classList.remove('show')}
  if(state.damage>=100)disableCar();
  updateCamera(dt);
