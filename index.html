@@ -542,10 +542,10 @@ function makeBreakable(z,e,type){
  destructibles.push({mesh:group,z:z,e:e,type:type,active:true});
 }
 let propSeed=4401;const propRand=()=>{propSeed=(propSeed*1664525+1013904223)>>>0;return propSeed/4294967296};
-for(let i=0;i<155;i++){
- const z=-160-propRand()*23000;
+for(let i=0;i<300;i++){
+ const z=-160-propRand()*58000;
  const type=propRand()<.34?'drum':propRand()<.72?'crate':'sign';
- const e=propRand()<.34?(propRand()<.5?-2.8:2.8):(propRand()<.5?-7.2:7.2);
+ const e=propRand()<.60?(propRand()<.5?-2.8:2.8):(propRand()<.5?-7.2:7.2);
  makeBreakable(z,e,type);
 }
 
