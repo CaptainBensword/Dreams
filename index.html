@@ -100,7 +100,7 @@ input[type=range]{width:100%;accent-color:#d9c38d}
   <span><i class="key">W</i><i class="key">S</i> DRIVE</span>
   <span><i class="key">A</i><i class="key">D</i> STEER</span>
   <span><i class="key">SPACE</i> HANDBRAKE</span>
-  <span><i class="key">ESC</i> PAUSE</span>
+  <span><i class="key">C</i> VIEW</span><span><i class="key">ESC</i> PAUSE</span>
  </div>
  <div class="minimap"><canvas id="map"></canvas></div>
  <div class="toast" id="toast">NORTHBOUND</div>
@@ -174,11 +174,11 @@ renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x101f2b);
 scene.fog=new THREE.FogExp2(0x14232d,.00072);
-const camera=new THREE.PerspectiveCamera(64,window.innerWidth/window.innerHeight,.1,2200);
+const camera=new THREE.PerspectiveCamera(64,window.innerWidth/window.innerHeight,.045,2200);
 const hemi=new THREE.HemisphereLight(0xbacfd6,0x445049,1.8);scene.add(hemi);
 const moon=new THREE.DirectionalLight(0xc0d5e6,1.75);
 moon.position.set(-130,230,70);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);
-moon.shadow.camera.left=-135;moon.shadow.camera.right=135;moon.shadow.camera.top=135;moon.shadow.camera.bottom=-135;moon.shadow.bias=-.0002;scene.add(moon);
+moon.shadow.camera.left=-135;moon.shadow.camera.right=135;moon.shadow.camera.top=135;moon.shadow.camera.bottom=-135;moon.shadow.bias=-.0002;scene.add(moon);scene.add(moon.target);
 const warmFill=new THREE.PointLight(0xc48a55,30,150);warmFill.position.set(-12,16,-95);scene.add(warmFill);
 const skyGeo=new THREE.SphereGeometry(1000,24,14);
 const skyCanvas=document.createElement('canvas');skyCanvas.width=16;skyCanvas.height=256;
@@ -221,7 +221,7 @@ const M={
  blue:mat(0x79cce8,.25,.02,{emissive:0x237796,emissiveIntensity:2}),
  chrome:mat(0xb6c3c1,.22,.85),
  dark:mat(0x11191d,.38,.32),
- glass:new THREE.MeshPhysicalMaterial({color:0x182d36,metalness:.22,roughness:.12,clearcoat:1,transparent:true,opacity:.92})
+ glass:new THREE.MeshPhysicalMaterial({color:0x182d36,metalness:.22,roughness:.12,clearcoat:1,transparent:true,opacity:.32})
 };
 M.road.map=makeNoiseTexture('#30383b','#778184','#10191d',17);M.road.needsUpdate=true;
 M.snow.map=makeNoiseTexture('#dce5e1','#ffffff','#b8c8c5',81);M.snow.needsUpdate=true;
@@ -433,14 +433,20 @@ function makeCar(color){
  const backBumper=box(2.1,.18,.16,M.chrome);backBumper.position.set(0,.45,2.38);body.add(backBumper);
  const grille=box(.75,.25,.04,black);grille.position.set(0,.65,-2.37);body.add(grille);
  const roofLine=box(1.3,.05,.08,M.chrome);roofLine.position.set(0,1.72,.12);body.add(roofLine);
+ const dash=box(1.88,.24,.62,black);dash.position.set(0,1.12,-.79);body.add(dash);
+ const instrument=box(.68,.12,.035,mat(0x29434a,.25,.25,{emissive:0x162e32,emissiveIntensity:.7}));instrument.position.set(-.48,1.28,-.66);body.add(instrument);
+ const steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.255,.034,9,28),M.chrome);steeringWheel.position.set(-.49,1.24,-.48);body.add(steeringWheel);
+ const wheelHub=box(.12,.12,.10,M.chrome);wheelHub.position.set(-.49,1.24,-.48);body.add(wheelHub);
+ const wheelSpoke=box(.035,.42,.035,M.chrome);wheelSpoke.position.set(-.49,1.24,-.48);body.add(wheelSpoke);
  const brakeGlow=new THREE.PointLight(0xff343d,0,8);brakeGlow.position.set(0,1,2.5);root.add(brakeGlow);
  const headGlow=new THREE.SpotLight(0xffe8c3,0,48,Math.PI/7,.5,1.5);headGlow.position.set(0,.95,-2.2);headGlow.target.position.set(0,0,-28);root.add(headGlow);root.add(headGlow.target);
- root.userData={body:body,frontPivots:frontPivots,wheels:wheels,brakeGlow:brakeGlow,headGlow:headGlow};
+ root.userData={body:body,frontPivots:frontPivots,wheels:wheels,brakeGlow:brakeGlow,headGlow:headGlow,steeringWheel:steeringWheel};
  return root;
 }
 const player=makeCar(0x6f242a);scene.add(player);
 function setCarWheels(car,steer,travel,braking){
  car.userData.frontPivots.forEach(p=>p.rotation.y=-steer);
+ if(car.userData.steeringWheel)car.userData.steeringWheel.rotation.z=steer*4.3;
  car.userData.wheels.forEach(w=>w.rotation.x+=travel/.39);
  car.userData.brakeGlow.intensity=braking?1.6:0;
  car.userData.headGlow.intensity=1.4;
@@ -525,7 +531,7 @@ function makeCollisionEffect(){
 const state={
  mode:'home',x:0,z:0,yaw:0,yawRate:0,speed:0,steerAngle:0,slipAngle:0,distance:0,
  time:0,damage:0,destroyed:0,collisionCooldown:0,toastTime:0,handbrake:false,offroad:false,
- steerSensitivity:1,traction:true,shake:0,boostFlash:0
+ steerSensitivity:1,traction:true,shake:0,boostFlash:0,cameraMode:'chase'
 };
 const keys=Object.create(null);
 function placePlayer(){
@@ -576,6 +582,7 @@ window.addEventListener('keydown',e=>{
  if((e.code==='Escape'||e.code==='KeyP')&&state.mode==='drive')pause();
  else if((e.code==='Escape'||e.code==='KeyP')&&state.mode==='pause')pause();
  if(e.code==='Enter'&&state.mode==='home')startDrive();
+ if(e.code==='KeyC'&&state.mode==='drive'){state.cameraMode=state.cameraMode==='chase'?'cockpit':'chase';toast(state.cameraMode==='cockpit'?'COCKPIT VIEW':'CHASE VIEW')}
 });
 window.addEventListener('keyup',e=>{keys[e.code]=false});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state.mode==='drive')pause()});
@@ -691,14 +698,28 @@ function updateSnow(dt){
 function updateCamera(dt){
  const forward=new THREE.Vector3(Math.sin(state.yaw),0,-Math.cos(state.yaw));
  const right=new THREE.Vector3(Math.cos(state.yaw),0,Math.sin(state.yaw));
- const follow=state.mode==='home'?new THREE.Vector3(0,4.5,12):new THREE.Vector3(0,5.3+Math.min(2,state.speed*.025),12.5+Math.min(7,state.speed*.08));
- const targetPos=player.position.clone().addScaledVector(forward,-follow.z).add(v3(0,follow.y,0)).addScaledVector(right,-state.slipAngle*1.4);
- const shake=state.shake;
- if(shake>0){targetPos.x+=(Math.random()-.5)*shake*.25;targetPos.y+=(Math.random()-.5)*shake*.18;state.shake=Math.max(0,state.shake-dt*1.2)}
- camera.position.lerp(targetPos,Math.min(1,dt*(state.mode==='home'?1.15:3.5)));
- const look=player.position.clone().addScaledVector(forward,17).add(v3(0,1.4,0));
- camera.lookAt(look);
- camera.fov=64+Math.min(6,state.speed*.075);camera.updateProjectionMatrix();
+ if(state.mode==='drive'&&state.cameraMode==='cockpit'){
+  const eye=player.localToWorld(new THREE.Vector3(-.50,1.51,-.10));
+  const look=eye.clone().addScaledVector(forward,48).add(v3(0,-.10,0));
+  camera.position.lerp(eye,Math.min(1,dt*9));
+  camera.lookAt(look);
+  camera.fov=72;
+ }else{
+  const follow=state.mode==='home'?new THREE.Vector3(0,4.5,12):new THREE.Vector3(0,5.3+Math.min(2,state.speed*.025),12.5+Math.min(7,state.speed*.08));
+  const targetPos=player.position.clone().addScaledVector(forward,-follow.z).add(v3(0,follow.y,0)).addScaledVector(right,-state.slipAngle*1.4);
+  const shake=state.shake;
+  if(shake>0){targetPos.x+=(Math.random()-.5)*shake*.25;targetPos.y+=(Math.random()-.5)*shake*.18;state.shake=Math.max(0,state.shake-dt*1.2)}
+  camera.position.lerp(targetPos,Math.min(1,dt*(state.mode==='home'?1.15:3.5)));
+  const look=player.position.clone().addScaledVector(forward,17).add(v3(0,1.4,0));
+  camera.lookAt(look);
+  camera.fov=64+Math.min(6,state.speed*.075);
+ }
+ camera.updateProjectionMatrix();
+ sky.position.copy(camera.position);
+ moon.position.set(state.x-130,230,state.z+70);
+ moon.target.position.set(state.x,0,state.z-100);
+ moon.target.updateMatrixWorld();
+ warmFill.position.set(state.x-12,16,state.z-95);
 }
 function drawMap(){
  const c=$('map'),ctx=c.getContext('2d'),w=c.width=180,h=c.height=180;
