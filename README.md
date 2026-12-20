@@ -1,21 +1,27 @@
-# MAGLEV — Automated Highway Systems
+# MAGLEV — Automated Highway Driver
 
-A self-contained, browser-based 2D engineering demonstrator for a magnetic-levitation automated highway. The simulation uses HTML5 Canvas, CSS, and vanilla JavaScript in `index.html`; it has no external libraries or asset dependencies.
+A third-person 3D maglev driving game with a lightweight engineering simulation layer. The experience is built in one HTML entry page with Three.js and vanilla JavaScript. No image assets or build process are required; Three.js is loaded from jsDelivr.
 
-## Run
+## Play
 
-Open `index.html` in a modern browser, or enable GitHub Pages for the repository root.
+Open the GitHub Pages site or serve the repository root with a local static web server. Click **Enter the Highway**. Use:
 
-## Simulation systems
+- **W / S** or **Up / Down** — accelerate and brake
+- **A / D** or **Left / Right** — steer between lanes
+- **Shift** — high-power boost
+- **Space** — emergency brake
+- **Escape** — pause
 
-- Three-lane linear synchronous motor guideway with moving field patterns and synchronized traffic slots
-- Zipper merge controller that creates room by adjusting adjacent slot speeds
-- EMS levitation cross-section with a 15 mm target gap, nonlinear attraction approximation, and high-rate PID feedback
-- Sensor latency/noise, coil power limits, and vehicle mass/load effects
-- Embedded local positioning markers and a marker-outage drift scenario
-- Ferromagnetic debris, regional power sag, capacitor-bank support, and emergency skid-pad visuals
-- Live gap/current/energy/slot telemetry, event log, pause, and reset controls
+Avoid traffic and ferromagnetic debris. Keep clear of the lane edges and watch the suspension telemetry.
 
-## Model notes
+## Simulation controls
 
-This is an educational approximation, not a validated engineering model. The levitation display uses an actively controlled EMS-style attractive force model to illustrate why passive static magnetic suspension is unstable under Earnshaw's theorem. The traffic, motor-wave, fault, and energy models are intentionally simplified for interactive visualization. It should not be used for vehicle design, safety analysis, or infrastructure sizing.
+- Spawn a merging pod from the visible access ramp.
+- Drop ferromagnetic debris into a lane.
+- Trigger a regional substation voltage sag.
+- Disable local positioning markers to demonstrate lateral drift.
+- Increase sensor latency/noise to stress the active EMS PID controller.
+
+## Engineering notes
+
+The vehicle uses an actively controlled EMS-style attractive lift model with a 15 mm target gap, feedback current control, and an intentionally simplified sensor-delay/noise path. The drive guideway is represented as a linear synchronous motor with synchronized traffic slots. Energy, gap, current, and slot-error values are illustrative. This is an interactive educational game, not a validated engineering model or a design tool.
