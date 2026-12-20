@@ -507,7 +507,16 @@ function makeTrafficCar(color){
  root.add(wheels,hubs);
  const headMaterial=mat(0xf6e8c7,.18,.02,{emissive:0xffdf9c,emissiveIntensity:1.6}),tailMaterial=mat(0xb92932,.22,.02,{emissive:0xd51d2b,emissiveIntensity:1.4});
  for(const x of [-.72,.72]){const head=box(.42,.13,.08,headMaterial);head.position.set(x,.82,-2.34);root.add(head);const tail=box(.48,.15,.08,tailMaterial);tail.position.set(x,.82,2.34);root.add(tail)}
+ root.userData={wheels:wheels,hubs:hubs,spin:0};
  return root;
+}
+function updateTrafficWheels(car,travel){
+ const u=car.userData;u.spin+=travel/.38;const dummy=new THREE.Object3D();let n=0;
+ for(const x of [-1.03,1.03])for(const z of [-1.48,1.48]){
+  dummy.position.set(x,.42,z);dummy.rotation.set(0,u.spin,Math.PI/2);dummy.updateMatrix();
+  u.wheels.setMatrixAt(n,dummy.matrix);u.hubs.setMatrixAt(n,dummy.matrix);n++;
+ }
+ u.wheels.instanceMatrix.needsUpdate=true;u.hubs.instanceMatrix.needsUpdate=true;
 }
 function spawnTraffic(index){
  const car=makeTrafficCar(trafficPaint[index%trafficPaint.length]);scene.add(car);
@@ -727,6 +736,7 @@ function updateTraffic(dt){
   const yaw=roadYaw(car.z)+(car.oncoming?Math.PI:0);
   car.mesh.position.set(cx,roadHeight(car.z)+.035,car.z);
   car.mesh.rotation.set(0,-yaw,0);
+  updateTrafficWheels(car.mesh,car.oncoming?-car.speed*dt:car.speed*dt);
   const closeZ=Math.abs(car.z-state.z),closeX=Math.abs(cx-state.x);
   if(closeZ<4.9&&closeX<2.35&&state.collisionCooldown<=0&&Math.abs(state.speed)>3){
    state.speed*=.38;state.damage=Math.min(100,state.damage+25);
