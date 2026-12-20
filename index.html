@@ -56,6 +56,7 @@ button{font:inherit;cursor:pointer}
 .menubtn.primary:hover{background:#fff}
 .menuinfo{display:none;width:290px;margin-top:15px;padding:13px 15px;border:1px solid #b3c9bc55;background:#081a20e8}
 .menuinfo.show{display:block}
+.paintlist{display:grid;gap:5px}.paintbtn{display:flex;align-items:center;gap:9px;width:100%;padding:7px 8px;background:#0b2024;border:1px solid #46615b;color:#c9d7cb;text-align:left;border-radius:2px;cursor:pointer}.paintbtn:hover,.paintbtn.selected{border-color:#d6c496}.paintbtn i{width:22px;height:14px;display:block;border:1px solid #dce4d46b}.paintbtn b{font-size:8px;letter-spacing:.12em;font-weight:800}.paintbtn span{margin-left:auto;font:8px ui-monospace,monospace;color:#a9b69e}
 .menuinfo h3{font-size:9px;letter-spacing:.19em;color:#d8e5d8;margin:0 0 10px}
 .menuline{display:flex;justify-content:space-between;padding:4px 0;color:#a9bcb3;font-size:9px}
 .menuline b{font:9px ui-monospace,monospace;color:#eef3eb}
@@ -112,8 +113,18 @@ input[type=range]{width:100%;accent-color:#d9c38d}
   <div class="menulocation"><i></i> PINE RIDGE  <b>·</b>  CHRISTMAS NIGHT</div>
   <div class="menuactions">
    <button class="menubtn primary" id="driveButton">START DRIVING</button>
+   <button class="menubtn" id="garageButton">GARAGE</button>
    <button class="menubtn" id="controlsButton">CONTROLS</button>
    <button class="menubtn" id="settingsButton">DRIVING SETTINGS</button>
+  </div>
+  <div class="menuinfo" id="garageInfo">
+   <h3>VEHICLE FINISH</h3>
+   <div class="paintlist">
+    <button class="paintbtn selected" data-paint="6f242a"><i style="background:#6f242a"></i><b>WINTER RED</b><span>SELECTED</span></button>
+    <button class="paintbtn" data-paint="274a3a"><i style="background:#274a3a"></i><b>PINE GREEN</b><span>SELECT</span></button>
+    <button class="paintbtn" data-paint="aab6ba"><i style="background:#aab6ba"></i><b>ICE SILVER</b><span>SELECT</span></button>
+    <button class="paintbtn" data-paint="263d5a"><i style="background:#263d5a"></i><b>MIDNIGHT BLUE</b><span>SELECT</span></button>
+   </div>
   </div>
   <div class="menuinfo" id="controlInfo">
    <h3>DRIVING CONTROLS</h3>
@@ -453,7 +464,7 @@ function makeCar(color){
  const wheelSpoke=box(.035,.42,.035,M.chrome);wheelSpoke.position.set(-.49,1.24,-.48);body.add(wheelSpoke);
  const brakeGlow=new THREE.PointLight(0xff343d,0,8);brakeGlow.position.set(0,1,2.5);root.add(brakeGlow);
  const headGlow=new THREE.SpotLight(0xffe8c3,0,48,Math.PI/7,.5,1.5);headGlow.position.set(0,.95,-2.2);headGlow.target.position.set(0,0,-28);root.add(headGlow);root.add(headGlow.target);
- root.userData={body:body,frontPivots:frontPivots,wheels:wheels,brakeGlow:brakeGlow,headGlow:headGlow,steeringWheel:steeringWheel};
+ root.userData={body:body,frontPivots:frontPivots,wheels:wheels,brakeGlow:brakeGlow,headGlow:headGlow,steeringWheel:steeringWheel,paint:paint};
  return root;
 }
 const player=makeCar(0x6f242a);scene.add(player);
@@ -592,7 +603,9 @@ function pause(){
  else if(state.mode==='pause'){state.mode='drive';hideModal('pauseMenu')}
 }
 $('driveButton').addEventListener('click',startDrive);
-$('controlsButton').addEventListener('click',()=>$('controlInfo').classList.toggle('show'));
+$('garageButton').addEventListener('click',()=>{$('controlInfo').classList.remove('show');$('garageInfo').classList.toggle('show')});
+$('controlsButton').addEventListener('click',()=>{$('garageInfo').classList.remove('show');$('controlInfo').classList.toggle('show')});
+document.querySelectorAll('[data-paint]').forEach(button=>button.addEventListener('click',()=>{player.userData.paint.color.setHex(parseInt(button.dataset.paint,16));document.querySelectorAll('[data-paint]').forEach(item=>{item.classList.remove('selected');item.querySelector('span').textContent='SELECT'});button.classList.add('selected');button.querySelector('span').textContent='SELECTED'}));
 $('settingsButton').addEventListener('click',()=>showModal('settingsMenu'));
 $('settingsClose').addEventListener('click',()=>hideModal('settingsMenu'));
 $('resumeButton').addEventListener('click',pause);
