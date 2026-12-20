@@ -596,11 +596,11 @@ function hitProp(prop){
  if(prop.type==='drum'){
   makeExplosion(position.clone().add(new THREE.Vector3(0,.7,0)));
   state.damage=Math.min(100,state.damage+13);state.speed*=.58;
-  notify('HOLIDAY CACHE BROKEN');
+  toast('HOLIDAY CACHE BROKEN');
  }else{
   makeParticles(position,prop.type==='crate'?0xc99063:0x9da9a2,17,6);
   state.damage=Math.min(100,state.damage+4);state.speed*=.84;
-  notify('ROADSIDE OBJECT SMASHED');
+  toast('ROADSIDE OBJECT SMASHED');
  }
 }
 function makeCollisionEffect(){
