@@ -540,21 +540,35 @@ const explosions=[];
 const skidMarks=[];
 const skidGeometry=new THREE.BoxGeometry(.16,.012,.62);
 const skidMaterial=new THREE.MeshBasicMaterial({color:0x171d1e,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide});
+const propGeometry={
+ crate:new THREE.BoxGeometry(1.35,1.35,1.35),
+ crateBand:new THREE.BoxGeometry(1.4,.11,1.4),
+ crateSideBand:new THREE.BoxGeometry(.11,1.4,1.4),
+ drum:new THREE.CylinderGeometry(.53,.53,1.6,12),
+ drumCap:new THREE.CylinderGeometry(.55,.55,.13,12),
+ drumGlow:new THREE.SphereGeometry(.16,8,8),
+ signPost:new THREE.BoxGeometry(.34,2.2,.34),
+ signBoard:new THREE.BoxGeometry(1.5,.75,.18),
+ signReflect:new THREE.BoxGeometry(.9,.09,.2)
+};
+const propMaterials={
+ crate:mat(0x8e4e34,.9,0),band:mat(0xd9c18b,.75,0),
+ drum:mat(0x9b4536,.55,.25),sign:mat(0x34554e,.7,.05)
+};
 function makeBreakable(z,e,type){
  const p=roadPoint(z,e),group=new THREE.Group();group.position.set(p.x,roadHeight(z),p.z);
- let main;
  if(type==='crate'){
-  main=box(1.35,1.35,1.35,mat(0x8e4e34,.9,0));main.position.y=.675;group.add(main);
-  const ribbon1=box(1.4,.11,1.4,mat(0xd9c18b,.75,0));ribbon1.position.y=.675;group.add(ribbon1);
-  const ribbon2=box(.11,1.4,1.4,mat(0xd9c18b,.75,0));ribbon2.position.y=.675;group.add(ribbon2);
+  const main=new THREE.Mesh(propGeometry.crate,propMaterials.crate);main.position.y=.675;group.add(main);
+  const ribbon1=new THREE.Mesh(propGeometry.crateBand,propMaterials.band);ribbon1.position.y=.675;group.add(ribbon1);
+  const ribbon2=new THREE.Mesh(propGeometry.crateSideBand,propMaterials.band);ribbon2.position.y=.675;group.add(ribbon2);
  }else if(type==='drum'){
-  main=new THREE.Mesh(new THREE.CylinderGeometry(.53,.53,1.6,12),mat(0x9b4536,.55,.25));main.position.y=.8;group.add(main);
-  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.13,12),M.chrome);cap.position.y=1.6;group.add(cap);
-  const glow=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),M.warm);glow.position.set(0,.9,-.48);group.add(glow);
+  const main=new THREE.Mesh(propGeometry.drum,propMaterials.drum);main.position.y=.8;group.add(main);
+  const cap=new THREE.Mesh(propGeometry.drumCap,M.chrome);cap.position.y=1.6;group.add(cap);
+  const glow=new THREE.Mesh(propGeometry.drumGlow,M.warm);glow.position.set(0,.9,-.48);group.add(glow);
  }else{
-  main=box(.34,2.2,.34,M.wood);main.position.y=1.1;group.add(main);
-  const sign=box(1.5,.75,.18,mat(0x34554e,.7,.05));sign.position.set(0,2.1,0);group.add(sign);
-  const reflect=box(.9,.09,.2,M.warm);reflect.position.set(0,2.1,-.11);group.add(reflect);
+  const post=new THREE.Mesh(propGeometry.signPost,M.wood);post.position.y=1.1;group.add(post);
+  const sign=new THREE.Mesh(propGeometry.signBoard,propMaterials.sign);sign.position.set(0,2.1,0);group.add(sign);
+  const reflect=new THREE.Mesh(propGeometry.signReflect,M.warm);reflect.position.set(0,2.1,-.11);group.add(reflect);
  }
  scene.add(group);
  destructibles.push({mesh:group,z:z,e:e,type:type,active:true});
