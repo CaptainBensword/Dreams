@@ -175,7 +175,7 @@ try{
  $('home').innerHTML='<div class="menu"><h1>NORTHBOUND</h1><div class="menulocation">WEBGL IS NOT AVAILABLE IN THIS BROWSER</div></div>';
  throw error;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -189,7 +189,7 @@ scene.fog=new THREE.FogExp2(0x14232d,.00072);
 const camera=new THREE.PerspectiveCamera(64,window.innerWidth/window.innerHeight,.045,2200);
 const hemi=new THREE.HemisphereLight(0xbacfd6,0x445049,1.8);scene.add(hemi);
 const moon=new THREE.DirectionalLight(0xc0d5e6,1.75);
-moon.position.set(-130,230,70);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);
+moon.position.set(-130,230,70);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);
 moon.shadow.camera.left=-135;moon.shadow.camera.right=135;moon.shadow.camera.top=135;moon.shadow.camera.bottom=-135;moon.shadow.bias=-.0002;scene.add(moon);scene.add(moon.target);
 const warmFill=new THREE.PointLight(0xc48a55,30,150);warmFill.position.set(-12,16,-95);scene.add(warmFill);
 const skyGeo=new THREE.SphereGeometry(1000,24,14);
