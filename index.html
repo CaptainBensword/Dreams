@@ -62,6 +62,13 @@ button{font:inherit;cursor:pointer}
 .menuline b{font:9px ui-monospace,monospace;color:#eef3eb}
 .menufine{margin-top:31px;color:#91a69d;font:8px ui-monospace,monospace;letter-spacing:.14em}
 .menufine b{color:#d5bd8d;font-weight:600}
+.routeplate{position:absolute;right:clamp(24px,7vw,110px);bottom:54px;width:258px;padding:14px 15px;border:1px solid #c4d4c052;border-radius:4px;background:#08181dd9;backdrop-filter:blur(12px);box-shadow:0 16px 42px #0007;color:#e5eee6}
+.routeplatehead{display:flex;justify-content:space-between;align-items:center;font:8px ui-monospace,monospace;letter-spacing:.18em;color:#b9c9bd}
+.routeplatehead b{font-weight:700;color:#d9c38f}
+.routeplate svg{display:block;width:100%;height:93px;margin:9px 0 7px}
+.routeplatefoot{display:flex;justify-content:space-between;gap:7px;border-top:1px solid #b7c9b42c;padding-top:9px;font:8px ui-monospace,monospace;letter-spacing:.08em;color:#a9bdb0}
+.routeplatefoot strong{display:block;color:#e9eee4;font-size:10px;margin-bottom:4px}
+@media(max-width:700px){.routeplate{display:none}}
 .modalback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#020b10bd;backdrop-filter:blur(10px);pointer-events:auto}
 .modalback.show{display:flex}
 .modal{width:min(360px,calc(100% - 30px));padding:25px;border:1px solid #b6cbbd66;border-radius:5px;background:#0a1b20f5;box-shadow:0 28px 90px #000b}
@@ -136,6 +143,18 @@ input[type=range]{width:100%;accent-color:#d9c38d}
    <div class="menuline"><span>Pause</span><b>ESC</b></div>
   </div>
   <div class="menufine">DECEMBER  <b>✦</b>  FRESH SNOW  <b>✦</b>  OPEN ROAD</div>
+ </div>
+ <div class="routeplate">
+  <div class="routeplatehead"><span>ROUTE 12  —  PINE RIDGE</span><b>OPEN</b></div>
+  <svg viewBox="0 0 260 100" role="img" aria-label="Winding mountain road route">
+   <path d="M-5 79 C25 77 34 67 43 45 S69 10 92 23 S107 68 130 65 S162 18 184 31 S206 82 230 68 S246 42 265 30" fill="none" stroke="#769087" stroke-width="1" opacity=".45"/>
+   <path d="M-5 90 C25 86 40 79 52 55 S72 20 95 33 S112 79 135 76 S161 30 187 42 S207 93 232 80 S249 53 265 41" fill="none" stroke="#769087" stroke-width="1" opacity=".4"/>
+   <path d="M-5 65 C20 64 29 52 39 33 S68 0 88 11 S104 56 127 55 S157 9 179 21 S201 69 225 57 S245 28 265 17" fill="none" stroke="#769087" stroke-width="1" opacity=".4"/>
+   <path d="M8 74 C33 72 43 61 52 43 S78 22 92 35 S108 70 132 67 S161 28 180 39 S202 76 224 65 S245 46 253 37" fill="none" stroke="#e3d0a2" stroke-width="3.2" stroke-linecap="round"/>
+   <circle cx="8" cy="74" r="4" fill="#d6e5d8" stroke="#243b35" stroke-width="2"/>
+   <circle cx="253" cy="37" r="4" fill="#d6e5d8" stroke="#243b35" stroke-width="2"/>
+  </svg>
+  <div class="routeplatefoot"><span><strong>60 KM</strong>OPEN ROAD</span><span><strong>TWO WAY</strong>HIGHWAY</span><span><strong>SNOW</strong>TONIGHT</span></div>
  </div>
 </div>
 <div class="modalback" id="pauseMenu">
