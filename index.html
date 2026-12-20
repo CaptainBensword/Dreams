@@ -188,10 +188,10 @@ const box = (w,h,d,material) => new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mate
 const v3 = (x,y,z) => new THREE.Vector3(x,y,z);
 const UP = v3(0,1,0);
 const trackPoints = [
- v3(0,0,0),v3(105,2,-30),v3(205,5,-125),v3(250,7,-270),
- v3(218,5,-420),v3(115,2,-535),v3(-35,0,-570),
- v3(-180,1,-500),v3(-245,4,-360),v3(-235,7,-205),
- v3(-150,5,-78),v3(-55,2,-20)
+ v3(0,0,0),v3(105,.55,-30),v3(205,1.15,-125),v3(250,1.75,-270),
+ v3(218,1.35,-420),v3(115,.45,-535),v3(-35,0,-570),
+ v3(-180,.35,-500),v3(-245,1.2,-360),v3(-235,1.7,-205),
+ v3(-150,1.1,-78),v3(-55,.35,-20)
 ];
 const track = new THREE.CatmullRomCurve3(trackPoints,true,'centripetal',0.35);
 const trackLength = track.getLength();
@@ -217,6 +217,19 @@ function addRoad(){
  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
  geometry.setIndex(indices);geometry.computeVertexNormals();
  const road=new THREE.Mesh(geometry,M.asphalt);road.receiveShadow=true;scene.add(road);
+ for(const sign of [-1,1]){
+  const vergePositions=[],vergeIndices=[];
+  for(let i=0;i<=segments;i++){
+   const f=curveFrame(i/segments),inner=HALF_ROAD+.45,outer=HALF_ROAD+3.2;
+   vergePositions.push(f.p.x+f.s.x*sign*inner,f.p.y-.09,f.p.z+f.s.z*sign*inner);
+   vergePositions.push(f.p.x+f.s.x*sign*outer,f.p.y-.16,f.p.z+f.s.z*sign*outer);
+   if(i<segments){const a=i*2,b=a+1,c=a+2,d=a+3;vergeIndices.push(a,b,c,b,d,c)}
+  }
+  const vergeGeo=new THREE.BufferGeometry();
+  vergeGeo.setAttribute('position',new THREE.Float32BufferAttribute(vergePositions,3));
+  vergeGeo.setIndex(vergeIndices);vergeGeo.computeVertexNormals();
+  const verge=new THREE.Mesh(vergeGeo,M.snow);verge.receiveShadow=true;scene.add(verge);
+ }
  for(const edgeSign of [-1,1]){
   const linePts=[],shoulderPts=[];
   for(let i=0;i<=segments;i+=2){
@@ -261,7 +274,7 @@ function addRoad(){
 addRoad();
 
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),mat(0xbac9c9,.98,.01));
-ground.rotation.x=-Math.PI/2;ground.position.set(0,-12,-275);ground.receiveShadow=true;scene.add(ground);
+ground.rotation.x=-Math.PI/2;ground.position.set(0,-1.55,-275);ground.receiveShadow=true;scene.add(ground);
 
 function makeTreeInstances(){
  const lowerGeo=new THREE.ConeGeometry(3.0,7.0,7);
@@ -278,7 +291,7 @@ function makeTreeInstances(){
   const t=Math.random(),f=curveFrame(t),sign=Math.random()<.5?-1:1,dist=18+Math.pow(Math.random(),1.7)*145;
   const p=f.p.clone().addScaledVector(f.s,sign*dist);
   const scale=.65+Math.random()*1.0;
-  const groundY=-5.5+(Math.random()-.5)*1.8;
+  const groundY=-1.28+(Math.random()-.5)*.28;
   dummy.position.set(p.x,groundY+3.4*scale,p.z);dummy.rotation.y=Math.random()*6.28;dummy.scale.setScalar(scale);dummy.updateMatrix();lower.setMatrixAt(i,dummy.matrix);
   dummy.position.y=groundY+7.1*scale;dummy.scale.setScalar(scale*.88);dummy.updateMatrix();middle.setMatrixAt(i,dummy.matrix);
   dummy.position.y=groundY+10.2*scale;dummy.scale.setScalar(scale*.78);dummy.updateMatrix();upper.setMatrixAt(i,dummy.matrix);
