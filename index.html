@@ -596,7 +596,7 @@ function hitProp(prop){
  if(prop.type==='drum'){
   makeExplosion(position.clone().add(new THREE.Vector3(0,.7,0)));
   state.damage=Math.min(100,state.damage+13);state.speed*=.58;
-  notify('FIREWORK CACHE BROKEN');
+  notify('HOLIDAY CACHE BROKEN');
  }else{
   makeParticles(position,prop.type==='crate'?0xc99063:0x9da9a2,17,6);
   state.damage=Math.min(100,state.damage+4);state.speed*=.84;
@@ -701,9 +701,10 @@ function updatePlayer(dt){
  state.z-=Math.cos(travelYaw)*state.speed*dt;
  let roadOffset=state.x-roadCenter(state.z);
  state.offroad=Math.abs(roadOffset)>ROAD_HALF-.65;
- if(Math.abs(roadOffset)>ROAD_HALF+.48){
+ const guardrailCenterLimit=ROAD_HALF+.48-1.08;
+ if(Math.abs(roadOffset)>guardrailCenterLimit){
   const side=Math.sign(roadOffset);
-  state.x=roadCenter(state.z)+side*(ROAD_HALF+.48);
+  state.x=roadCenter(state.z)+side*guardrailCenterLimit;
   state.speed*=.72;
   state.yawRate-=side*.18;
   state.shake=Math.max(state.shake,.28);
