@@ -477,15 +477,27 @@ function addSkidMarks(){
 function setCarWheels(car,steer,travel,braking){
  car.userData.frontPivots.forEach(p=>p.rotation.y=-steer);
  if(car.userData.steeringWheel)car.userData.steeringWheel.rotation.z=steer*4.3;
- car.userData.wheels.forEach(w=>w.rotation.x+=travel/.39);
+ car.userData.wheels.forEach(w=>w.rotation.y+=travel/.39);
  car.userData.brakeGlow.intensity=braking?1.6:0;
  car.userData.headGlow.intensity=1.4;
 }
 const traffic=[];
 const trafficPaint=[0x3b5155,0x657274,0x34465b,0x665d50,0x27473f,0x783c3a,0x52666d,0xb2b4a9];
+function makeTrafficCar(color){
+ const root=new THREE.Group(),paint=mat(color,.34,.42,{clearcoat:.55,clearcoatRoughness:.28});
+ const body=box(2.08,.68,4.65,paint);body.position.y=.73;body.castShadow=true;root.add(body);
+ const cabin=box(1.78,.72,2.25,M.glass);cabin.position.set(0,1.31,.05);root.add(cabin);
+ const roof=box(1.7,.13,1.95,paint);roof.position.set(0,1.72,.08);root.add(roof);
+ const frontGlass=box(1.7,.07,.8,M.glass);frontGlass.position.set(0,1.53,-.97);frontGlass.rotation.x=-.3;root.add(frontGlass);
+ const wheelGeo=new THREE.CylinderGeometry(.38,.38,.3,12),wheels=new THREE.InstancedMesh(wheelGeo,M.dark,4),hubGeo=new THREE.CylinderGeometry(.16,.16,.31,10),hubs=new THREE.InstancedMesh(hubGeo,M.chrome,4),dummy=new THREE.Object3D();
+ let n=0;for(const x of [-1.03,1.03])for(const z of [-1.48,1.48]){dummy.position.set(x,.42,z);dummy.rotation.set(0,0,Math.PI/2);dummy.updateMatrix();wheels.setMatrixAt(n,dummy.matrix);hubs.setMatrixAt(n,dummy.matrix);n++}
+ root.add(wheels,hubs);
+ const headMaterial=mat(0xf6e8c7,.18,.02,{emissive:0xffdf9c,emissiveIntensity:1.6}),tailMaterial=mat(0xb92932,.22,.02,{emissive:0xd51d2b,emissiveIntensity:1.4});
+ for(const x of [-.72,.72]){const head=box(.42,.13,.08,headMaterial);head.position.set(x,.82,-2.34);root.add(head);const tail=box(.48,.15,.08,tailMaterial);tail.position.set(x,.82,2.34);root.add(tail)}
+ return root;
+}
 function spawnTraffic(index){
- const car=makeCar(trafficPaint[index%trafficPaint.length]);
- scene.add(car);
+ const car=makeTrafficCar(trafficPaint[index%trafficPaint.length]);scene.add(car);
  const oncoming=index%3===0;
  traffic.push({mesh:car,z:oncoming?-280-index*125:-200-index*165,oncoming:oncoming,lane:oncoming?-2.8:2.8,speed:oncoming?18+Math.random()*14:25+Math.random()*18,collision:0});
 }
@@ -501,9 +513,9 @@ function makeBreakable(z,e,type){
  const p=roadPoint(z,e),group=new THREE.Group();group.position.set(p.x,roadHeight(z),p.z);
  let main;
  if(type==='crate'){
-  main=box(1.35,1.35,1.35,mat(0x8e4e34,.9,0));group.add(main);
-  const ribbon1=box(1.4,.11,1.4,mat(0xd9c18b,.75,0));ribbon1.position.y=.04;group.add(ribbon1);
-  const ribbon2=box(.11,1.4,1.4,mat(0xd9c18b,.75,0));group.add(ribbon2);
+  main=box(1.35,1.35,1.35,mat(0x8e4e34,.9,0));main.position.y=.675;group.add(main);
+  const ribbon1=box(1.4,.11,1.4,mat(0xd9c18b,.75,0));ribbon1.position.y=.675;group.add(ribbon1);
+  const ribbon2=box(.11,1.4,1.4,mat(0xd9c18b,.75,0));ribbon2.position.y=.675;group.add(ribbon2);
  }else if(type==='drum'){
   main=new THREE.Mesh(new THREE.CylinderGeometry(.53,.53,1.6,12),mat(0x9b4536,.55,.25));main.position.y=.8;group.add(main);
   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.13,12),M.chrome);cap.position.y=1.6;group.add(cap);
@@ -587,7 +599,7 @@ function restoreWorld(){
  effects.forEach(e=>{scene.remove(e.group);e.geometry.dispose();e.material.dispose()});
  fragments.forEach(f=>{if(!f.effect&&f.mesh.parent)f.mesh.parent.remove(f.mesh)});fragments.length=0;
  skidMarks.forEach(m=>scene.remove(m));skidMarks.length=0;
- explosions.forEach(e=>{if(e.ring){scene.remove(e.ring);e.ring.geometry.dispose();e.ring.material.dispose()}if(e.light)scene.remove(e.light)});explosions.length=0;
+ explosions.forEach(e=>{if(e.ring){scene.remove(e.ring);e.ring.geometry.dispose();e.ring.material.dispose()}if(e.flash){scene.remove(e.flash);e.flash.geometry.dispose();e.flash.material.dispose()}if(e.light)scene.remove(e.light)});explosions.length=0;
  traffic.forEach((car,i)=>{car.z=-260-i*142;car.lane=car.oncoming?-2.8:2.8;car.collision=0});
 }
 function startDrive(){
@@ -635,11 +647,11 @@ function updatePlayer(dt){
  const vmax=76;
  const traction=state.offroad?.45:(handbrake?.24:.69);
  let longitudinal=0;
- if(throttle)longitudinal+=5.6*(1-.23*state.speed/vmax);
- if(brake)longitudinal-=state.speed>.7?12.5:5.5;
- longitudinal-=.18+.00048*state.speed*state.speed;
- if(state.damage>70)longitudinal-=.35;
- if(!throttle&&state.speed<.05&&brake)longitudinal=-3.0;
+ if(throttle)longitudinal+=5.6*(1-.23*Math.max(0,state.speed)/vmax);
+ if(brake)longitudinal-=state.speed>.7?13.5:state.speed>-.7?4.6:-8.5;
+ const rollingResistance=Math.abs(state.speed)>.04?Math.sign(state.speed)*(.22+.00048*state.speed*state.speed):0;
+ longitudinal-=rollingResistance;
+ if(state.damage>70)longitudinal-=Math.sign(state.speed||1)*.35;
  state.speed=clamp(state.speed+longitudinal*dt,-7,vmax);
  const steeringMax=(.47/(1+state.speed*.052))*state.steerSensitivity;
  const steerTarget=steerInput*steeringMax;
@@ -688,7 +700,7 @@ function updateTraffic(dt){
   const cx=roadCenter(car.z)+car.lane;
   const yaw=roadYaw(car.z)+(car.oncoming?Math.PI:0);
   car.mesh.position.set(cx,roadHeight(car.z)+.035,car.z);
-  car.mesh.rotation.set(0,-yaw,0);setCarWheels(car.mesh,0,car.speed*dt,false);
+  car.mesh.rotation.set(0,-yaw,0);
   const closeZ=Math.abs(car.z-state.z),closeX=Math.abs(cx-state.x);
   if(closeZ<4.9&&closeX<2.35&&state.collisionCooldown<=0&&Math.abs(state.speed)>3){
    state.speed*=.38;state.damage=Math.min(100,state.damage+25);
