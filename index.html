@@ -21,7 +21,7 @@ button{font:inherit;cursor:pointer}
 .brandname{font-size:12px;font-weight:850;letter-spacing:.18em;margin-top:2px}
 .routebox{position:absolute;top:20px;right:22px;padding:10px 13px;text-align:right;border:1px solid #d4e5dc30;background:#07151ab8;backdrop-filter:blur(12px);border-radius:5px}
 .routebox small{display:block;font-size:8px;letter-spacing:.22em;color:#9cb5b4}
-.routebox strong{display:block;font:12px ui-monospace,monospace;letter-spacing:.1em;margin-top:5px;color:#e4eee8}
+.routebox strong{display:block;font:12px ui-monospace,monospace;letter-spacing:.1em;margin-top:5px;color:#e4eee8}.smashcount{font:8px ui-monospace,monospace;letter-spacing:.1em;color:#d7bc83;margin-top:7px}
 .speedcard{position:absolute;left:22px;bottom:22px;width:190px;padding:13px 15px;border:1px solid #b9d4cf54;border-radius:6px;background:linear-gradient(145deg,#07151aeb,#07141bdc);backdrop-filter:blur(12px);box-shadow:0 12px 34px #0005}
 .speedtop{display:flex;justify-content:space-between;color:#9bb1af;font-size:8px;font-weight:800;letter-spacing:.17em}
 .speedvalue{font:58px/.98 ui-monospace,monospace;letter-spacing:-.09em;color:#f2f5ed;margin:8px 0 5px;text-shadow:0 0 22px #d8eee62e}
@@ -88,7 +88,7 @@ input[type=range]{width:100%;accent-color:#d9c38d}
 <div id="vignette"></div>
 <div class="hud" id="hud">
  <div class="topbrand"><div class="brandmark">N</div><div><div class="brandtop">WINTER DRIVE</div><div class="brandname">NORTHBOUND</div></div></div>
- <div class="routebox"><small>ROUTE</small><strong>PINE RIDGE  ·  12</strong></div>
+ <div class="routebox"><small>WINTER ROAD</small><strong>PINE RIDGE</strong><div class="smashcount" id="smashCount">0 OBJECTS BROKEN</div></div>
  <div class="speedcard">
   <div class="speedtop"><span>GROUND SPEED</span><span id="gear">D1</span></div>
   <div class="speedvalue" id="speed">000<small>MPH</small></div>
@@ -241,7 +241,7 @@ function roadPoint(z,e){
 }
 
 function makeGround(){
- const nx=100,nz=330,xmin=-520,xmax=520,zmin=-30000,zmax=700;
+ const nx=100,nz=620,xmin=-520,xmax=520,zmin=-60000,zmax=700;
  const pos=[],uv=[],idx=[];
  for(let j=0;j<=nz;j++){
   const z=zmax+(zmin-zmax)*j/nz;
@@ -277,11 +277,11 @@ function makeStripGeometry(eValues,z0,z1,step,material){
  const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;scene.add(mesh);return mesh;
 }
 function makeRoad(){
- makeStripGeometry([-ROAD_HALF,ROAD_HALF],-30000,700,4,M.road);
- makeStripGeometry([-ROAD_HALF-9,-ROAD_HALF],-30000,700,7,M.snowbank);
- makeStripGeometry([ROAD_HALF,ROAD_HALF+9],-30000,700,7,M.snowbank);
+ makeStripGeometry([-ROAD_HALF,ROAD_HALF],-60000,700,4,M.road);
+ makeStripGeometry([-ROAD_HALF-9,-ROAD_HALF],-60000,700,7,M.snowbank);
+ makeStripGeometry([ROAD_HALF,ROAD_HALF+9],-60000,700,7,M.snowbank);
  const edgePos=[],edgeIdx=[],centerPos=[],centerIdx=[];
- const total=1501;
+ const total=3001;
  for(let i=0;i<total;i++){
   const z=700-i*20;
   for(const e of [-ROAD_HALF+.22,ROAD_HALF-.22]){
@@ -292,7 +292,7 @@ function makeRoad(){
  const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(edgePos,3));eg.setIndex(edgeIdx);eg.computeVertexNormals();
  const em=new THREE.Mesh(eg,M.edge);em.receiveShadow=true;scene.add(em);
  let ci=0;
- for(let z=650;z>-30000;z-=25){
+ for(let z=650;z>-60000;z-=25){
   const a=roadPoint(z,-.075),b=roadPoint(z,.075),c=roadPoint(z-11,-.075),d=roadPoint(z-11,.075);
   const start=centerPos.length/3;
   centerPos.push(a.x,a.y+.105,a.z,b.x,b.y+.105,b.z,c.x,c.y+.105,c.z,d.x,d.y+.105,d.z);
@@ -304,13 +304,13 @@ function makeRoad(){
 makeRoad();
 
 function addTerrainTrees(){
- const count=1150,cone1=new THREE.ConeGeometry(3.3,7.4,7),cone2=new THREE.ConeGeometry(2.55,6.4,7),
+ const count=2200,cone1=new THREE.ConeGeometry(3.3,7.4,7),cone2=new THREE.ConeGeometry(2.55,6.4,7),
  cone3=new THREE.ConeGeometry(1.85,5.2,7),trunkGeo=new THREE.CylinderGeometry(.24,.42,2.3,7);
  const a=new THREE.InstancedMesh(cone1,M.pine,count),b=new THREE.InstancedMesh(cone2,M.pine2,count),c=new THREE.InstancedMesh(cone3,M.pine,count);
  const t=new THREE.InstancedMesh(trunkGeo,M.trunk,count),dummy=new THREE.Object3D();
  let seed=3101;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  for(let i=0;i<count;i++){
-  const z=500-rand()*29800,side=rand()<.5?-1:1,e=15+Math.pow(rand(),1.6)*190;
+  const z=500-rand()*59800,side=rand()<.5?-1:1,e=15+Math.pow(rand(),1.6)*190;
   const p=roadPoint(z,side*e),scale=.65+rand()*.95,y=terrainHeight(p.x,p.z);
   dummy.position.set(p.x,y+3.3*scale,p.z);dummy.rotation.y=rand()*6.28;dummy.scale.setScalar(scale);dummy.updateMatrix();a.setMatrixAt(i,dummy.matrix);
   dummy.position.y=y+7.2*scale;dummy.scale.setScalar(scale*.9);dummy.updateMatrix();b.setMatrixAt(i,dummy.matrix);
@@ -324,8 +324,8 @@ addTerrainTrees();
 function addDistantMountains(){
  let seed=990;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const rockMat=mat(0x52656c,.98,0,{flatShading:true}),capMat=M.snow;
- for(let i=0;i<58;i++){
-  const side=i%2?1:-1,z=300-rand()*28000,x=roadCenter(z)+side*(300+rand()*300),h=75+rand()*190,w=65+rand()*135;
+ for(let i=0;i<116;i++){
+  const side=i%2?1:-1,z=300-rand()*58000,x=roadCenter(z)+side*(300+rand()*300),h=75+rand()*190,w=65+rand()*135;
   const rock=new THREE.Mesh(new THREE.ConeGeometry(w,h,6),rockMat);rock.position.set(x,h/2-4,z);rock.rotation.y=rand()*3;scene.add(rock);
   const cap=new THREE.Mesh(new THREE.ConeGeometry(w*.53,h*.43,6),capMat);cap.position.set(x,h*.78-4,z);cap.rotation.y=rock.rotation.y;scene.add(cap);
  }
@@ -367,9 +367,9 @@ addHolidayLights(-370);addHolidayLights(-2420);
 
 function addRoadsidePosts(){
  const geo=box(.12,.76,.15,M.metal).geometry,reflectGeo=box(.20,.14,.10,M.red).geometry;
- const posts=new THREE.InstancedMesh(geo,M.metal,2300),reflectors=new THREE.InstancedMesh(reflectGeo,M.red,2300);
+ const posts=new THREE.InstancedMesh(geo,M.metal,4400),reflectors=new THREE.InstancedMesh(reflectGeo,M.red,4400);
  const dummy=new THREE.Object3D();let n=0;
- for(let z=550;z>-30000;z-=29){
+ for(let z=550;z>-60000;z-=29){
   for(const side of [-1,1]){
    const p=roadPoint(z,side*(ROAD_HALF+1.5)),y=terrainHeight(p.x,p.z);
    dummy.position.set(p.x,y+.38,p.z);dummy.rotation.y=roadYaw(z);dummy.updateMatrix();posts.setMatrixAt(n,dummy.matrix);
@@ -478,8 +478,8 @@ function makeBreakable(z,e,type){
  destructibles.push({mesh:group,z:z,e:e,type:type,active:true});
 }
 let propSeed=4401;const propRand=()=>{propSeed=(propSeed*1664525+1013904223)>>>0;return propSeed/4294967296};
-for(let i=0;i<92;i++){
- const z=-160-propRand()*11800;
+for(let i=0;i<155;i++){
+ const z=-160-propRand()*23000;
  const type=propRand()<.34?'drum':propRand()<.72?'crate':'sign';
  const e=propRand()<.34?(propRand()<.5?-2.8:2.8):(propRand()<.5?-7.2:7.2);
  makeBreakable(z,e,type);
@@ -506,7 +506,7 @@ function makeExplosion(position){
 }
 function hitProp(prop){
  if(!prop.active)return;
- prop.active=false;
+ prop.active=false;state.destroyed++;$('smashCount').textContent=String(state.destroyed).padStart(2,'0')+' OBJECTS BROKEN';
  const position=prop.mesh.position.clone();scene.remove(prop.mesh);
  if(prop.type==='drum'){
   makeExplosion(position.clone().add(new THREE.Vector3(0,.7,0)));
@@ -524,14 +524,14 @@ function makeCollisionEffect(){
 }
 const state={
  mode:'home',x:0,z:0,yaw:0,yawRate:0,speed:0,steerAngle:0,slipAngle:0,distance:0,
- time:0,damage:0,collisionCooldown:0,toastTime:0,handbrake:false,offroad:false,
+ time:0,damage:0,destroyed:0,collisionCooldown:0,toastTime:0,handbrake:false,offroad:false,
  steerSensitivity:1,traction:true,shake:0,boostFlash:0
 };
 const keys=Object.create(null);
 function placePlayer(){
  state.z=0;state.x=roadCenter(0)+2.85;state.yaw=roadYaw(0);state.yawRate=0;state.speed=0;
  state.steerAngle=0;state.slipAngle=0;state.distance=0;state.time=0;state.damage=0;
- state.collisionCooldown=0;state.handbrake=false;state.offroad=false;state.shake=0;
+ state.collisionCooldown=0;state.handbrake=false;state.offroad=false;state.shake=0;state.destroyed=0;$('smashCount').textContent='0 OBJECTS BROKEN';
  player.position.set(state.x,roadHeight(state.z)+.03,state.z);player.rotation.set(0,-state.yaw,0);
 }
 function toast(text){
@@ -541,8 +541,10 @@ function showModal(id){$(id).classList.add('show')}
 function hideModal(id){$(id).classList.remove('show')}
 function restoreWorld(){
  destructibles.forEach(p=>{if(!p.active){scene.add(p.mesh);p.active=true}});
- fragments.forEach(f=>{if(f.mesh.parent)f.mesh.parent.remove(f.mesh);});fragments.length=0;
- explosions.forEach(e=>{if(e.ring)scene.remove(e.ring);if(e.light)scene.remove(e.light)});explosions.length=0;
+ const effects=new Set(fragments.map(f=>f.effect).filter(Boolean));
+ effects.forEach(e=>{scene.remove(e.group);e.geometry.dispose();e.material.dispose()});
+ fragments.forEach(f=>{if(!f.effect&&f.mesh.parent)f.mesh.parent.remove(f.mesh)});fragments.length=0;
+ explosions.forEach(e=>{if(e.ring){scene.remove(e.ring);e.ring.geometry.dispose();e.ring.material.dispose()}if(e.light)scene.remove(e.light)});explosions.length=0;
  traffic.forEach((car,i)=>{car.z=-260-i*142;car.lane=car.oncoming?-2.8:2.8;car.collision=0});
 }
 function startDrive(){
