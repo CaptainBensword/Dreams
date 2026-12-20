@@ -348,12 +348,16 @@ addTerrainTrees();
 
 function addDistantMountains(){
  let seed=990;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- const rockMat=mat(0x52656c,.98,0,{flatShading:true}),capMat=M.snow;
- for(let i=0;i<116;i++){
-  const side=i%2?1:-1,z=300-rand()*58000,x=roadCenter(z)+side*(300+rand()*300),h=75+rand()*190,w=65+rand()*135;
-  const rock=new THREE.Mesh(new THREE.ConeGeometry(w,h,6),rockMat);rock.position.set(x,h/2-4,z);rock.rotation.y=rand()*3;scene.add(rock);
-  const cap=new THREE.Mesh(new THREE.ConeGeometry(w*.53,h*.43,6),capMat);cap.position.set(x,h*.78-4,z);cap.rotation.y=rock.rotation.y;scene.add(cap);
+ const count=116,rockMat=mat(0x52656c,.98,0,{flatShading:true});
+ const rockGeo=new THREE.ConeGeometry(1,1,6),capGeo=new THREE.ConeGeometry(1,1,6);
+ const rocks=new THREE.InstancedMesh(rockGeo,rockMat,count),caps=new THREE.InstancedMesh(capGeo,M.snow,count);
+ const dummy=new THREE.Object3D();
+ for(let i=0;i<count;i++){
+  const side=i%2?1:-1,z=300-rand()*58000,x=roadCenter(z)+side*(300+rand()*300),h=75+rand()*190,w=65+rand()*135,rot=rand()*3;
+  dummy.position.set(x,h/2-4,z);dummy.rotation.set(0,rot,0);dummy.scale.set(w,h,w);dummy.updateMatrix();rocks.setMatrixAt(i,dummy.matrix);
+  dummy.position.set(x,h*.78-4,z);dummy.rotation.set(0,rot,0);dummy.scale.set(w*.53,h*.43,w*.53);dummy.updateMatrix();caps.setMatrixAt(i,dummy.matrix);
  }
+ rocks.castShadow=true;caps.receiveShadow=true;scene.add(rocks,caps);
 }
 addDistantMountains();
 
@@ -376,8 +380,11 @@ function makeDecoratedTree(z,e,h){
  const p=roadPoint(z,e),g=new THREE.Group();g.position.set(p.x,terrainHeight(p.x,p.z),p.z);
  const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,2,8),M.trunk);trunk.position.y=1;g.add(trunk);
  for(let i=0;i<3;i++){const hh=h*(.45-i*.045),r=h*(.235-i*.05);const cone=new THREE.Mesh(new THREE.ConeGeometry(r,hh,9),i%2?M.pine2:M.pine);cone.position.y=2+h*.19+i*h*.20;cone.castShadow=true;g.add(cone)}
- const bulbMats=[M.warm,M.red,M.green,M.blue];
- for(let i=0;i<36;i++){const y=2+i/36*h*.82,ang=i*.74,rad=h*.23*(1-(y-2)/h*.93);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,7,7),bulbMats[i%4]);bulb.position.set(Math.cos(ang)*rad,y,Math.sin(ang)*rad);g.add(bulb)}
+ const bulbPositions=[],bulbColors=[],palette=[0xeeb968,0xff5861,0x62d9a5,0x79cce8];
+ for(let i=0;i<36;i++){const y=2+i/36*h*.82,ang=i*.74,rad=h*.23*(1-(y-2)/h*.93),color=new THREE.Color(palette[i%4]);bulbPositions.push(Math.cos(ang)*rad,y,Math.sin(ang)*rad);bulbColors.push(color.r,color.g,color.b)}
+ const bulbGeo=new THREE.BufferGeometry();bulbGeo.setAttribute('position',new THREE.Float32BufferAttribute(bulbPositions,3));bulbGeo.setAttribute('color',new THREE.Float32BufferAttribute(bulbColors,3));
+ const bulbs=new THREE.Points(bulbGeo,new THREE.PointsMaterial({size:.48,vertexColors:true,transparent:true,opacity:.95,depthWrite:false}));g.add(bulbs);
+ const treeLight=new THREE.PointLight(0xe4ba73,3.2,27);treeLight.position.set(0,h*.48,0);g.add(treeLight);
  const star=new THREE.Mesh(new THREE.OctahedronGeometry(.55),M.warm);star.position.y=h+1;g.add(star);scene.add(g);
 }
 makeDecoratedTree(-95,-20,13);makeDecoratedTree(-390,25,15);makeDecoratedTree(-2400,-29,14);makeDecoratedTree(-3600,28,16);
@@ -385,8 +392,10 @@ makeDecoratedTree(-95,-20,13);makeDecoratedTree(-390,25,15);makeDecoratedTree(-2
 function addHolidayLights(z){
  const pts=[];for(let i=0;i<=32;i++){const e=-ROAD_HALF-2+i*(ROAD_HALF*2+4)/32,p=roadPoint(z,e);pts.push(new THREE.Vector3(p.x,p.y+7.5+Math.sin(i/32*Math.PI)*2.5,p.z))}
  const path=new THREE.CatmullRomCurve3(pts);const cable=new THREE.Mesh(new THREE.TubeGeometry(path,50,.035,4,false),mat(0x404b44,.8,.1));scene.add(cable);
- const colors=[M.warm,M.red,M.green,M.blue];
- for(let i=0;i<32;i++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,7,7),colors[i%4]);bulb.position.copy(path.getPoint(i/31));scene.add(bulb)}
+ const positions=[],colors=[0xeeb968,0xff5861,0x62d9a5,0x79cce8],colorData=[];
+ for(let i=0;i<32;i++){const p=path.getPoint(i/31),color=new THREE.Color(colors[i%4]);positions.push(p.x,p.y,p.z);colorData.push(color.r,color.g,color.b)}
+ const bulbsGeo=new THREE.BufferGeometry();bulbsGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));bulbsGeo.setAttribute('color',new THREE.Float32BufferAttribute(colorData,3));
+ scene.add(new THREE.Points(bulbsGeo,new THREE.PointsMaterial({size:.55,vertexColors:true,transparent:true,opacity:.95,depthWrite:false})));
 }
 addHolidayLights(-70);addHolidayLights(-370);addHolidayLights(-2420);
 
