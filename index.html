@@ -114,8 +114,7 @@ button{font:inherit;cursor:pointer}
 </div>
 <div class="modalBack" id="pauseMenu">
  <div class="modal">
-  <h2>Take a break</h2>
-  <p>Your car is stopped and the road is clear</p>
+  <h2>Paused</h2>
   <button class="menuButton primary" id="resumeButton">RESUME DRIVE</button>
   <button class="menuButton" id="restartButton">RESTART RUN</button>
   <button class="menuButton" id="homeButton">MAIN MENU</button>
@@ -395,7 +394,7 @@ const snow=new THREE.Points(snowGeo,snowMat);scene.add(snow);
 
 function createCar(color,isPlayer){
  const group=new THREE.Group();
- const bodyMat=mat(color,.28,.58,{clearcoat:.8,clearcoatRoughness:.22});
+ const bodyMat=new THREE.MeshPhysicalMaterial({color,roughness:.25,metalness:.58,clearcoat:.82,clearcoatRoughness:.2});
  const darkMat=mat(0x10191d,.34,.3);
  const glassMat=new THREE.MeshPhysicalMaterial({color:0x172c35,metalness:.26,roughness:.13,clearcoat:1,transparent:true,opacity:.94});
  const chrome=mat(0xa6b5b6,.24,.8);
