@@ -346,7 +346,7 @@ function addCabin(z,e){
  const chimney=box(1,4,1,mat(0x4a4d49,.8,.05));chimney.position.set(-3.3,11,1.5);g.add(chimney);
  scene.add(g);
 }
-addCabin(-410,31);addCabin(-690,-38);addCabin(-2400,34);addCabin(-3650,-42);addCabin(-6150,38);
+addCabin(-150,34);addCabin(-410,31);addCabin(-690,-38);addCabin(-2400,34);addCabin(-3650,-42);addCabin(-6150,38);
 
 function makeDecoratedTree(z,e,h){
  const p=roadPoint(z,e),g=new THREE.Group();g.position.set(p.x,terrainHeight(p.x,p.z),p.z);
@@ -356,7 +356,7 @@ function makeDecoratedTree(z,e,h){
  for(let i=0;i<36;i++){const y=2+i/36*h*.82,ang=i*.74,rad=h*.23*(1-(y-2)/h*.93);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,7,7),bulbMats[i%4]);bulb.position.set(Math.cos(ang)*rad,y,Math.sin(ang)*rad);g.add(bulb)}
  const star=new THREE.Mesh(new THREE.OctahedronGeometry(.55),M.warm);star.position.y=h+1;g.add(star);scene.add(g);
 }
-makeDecoratedTree(-390,25,15);makeDecoratedTree(-2400,-29,14);makeDecoratedTree(-3600,28,16);
+makeDecoratedTree(-95,-20,13);makeDecoratedTree(-390,25,15);makeDecoratedTree(-2400,-29,14);makeDecoratedTree(-3600,28,16);
 
 function addHolidayLights(z){
  const pts=[];for(let i=0;i<=32;i++){const e=-ROAD_HALF-2+i*(ROAD_HALF*2+4)/32,p=roadPoint(z,e);pts.push(new THREE.Vector3(p.x,p.y+7.5+Math.sin(i/32*Math.PI)*2.5,p.z))}
@@ -364,7 +364,7 @@ function addHolidayLights(z){
  const colors=[M.warm,M.red,M.green,M.blue];
  for(let i=0;i<32;i++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,7,7),colors[i%4]);bulb.position.copy(path.getPoint(i/31));scene.add(bulb)}
 }
-addHolidayLights(-370);addHolidayLights(-2420);
+addHolidayLights(-70);addHolidayLights(-370);addHolidayLights(-2420);
 
 function addRoadsidePosts(){
  const geo=box(.12,.76,.15,M.metal).geometry,reflectGeo=box(.20,.14,.10,M.red).geometry;
@@ -560,7 +560,7 @@ function placePlayer(){
  state.z=0;state.x=roadCenter(0)+2.85;state.yaw=roadYaw(0);state.yawRate=0;state.speed=0;
  state.steerAngle=0;state.slipAngle=0;state.distance=0;state.time=0;state.damage=0;
  state.collisionCooldown=0;state.handbrake=false;state.offroad=false;state.shake=0;state.skidTimer=0;state.destroyed=0;$('smashCount').textContent='0 OBJECTS BROKEN';
- player.position.set(state.x,roadHeight(state.z)+.03,state.z);player.rotation.set(0,-state.yaw,0);
+ player.position.set(state.x,roadHeight(state.z)+.03,state.z);player.rotation.set(0,-state.yaw,0);player.userData.headGlow.intensity=1.4;
 }
 function toast(text){
  $('toast').textContent=text;$('toast').classList.add('show');state.toastTime=1.9;
@@ -730,13 +730,13 @@ function updateCamera(dt){
   camera.fov=72;
  }else{
   const follow=state.mode==='home'?new THREE.Vector3(0,4.5,12):new THREE.Vector3(0,5.3+Math.min(2,state.speed*.025),12.5+Math.min(7,state.speed*.08));
-  const targetPos=player.position.clone().addScaledVector(forward,-follow.z).add(v3(0,follow.y,0)).addScaledVector(right,-state.slipAngle*1.4);
+  const targetPos=state.mode==='home'?player.position.clone().addScaledVector(forward,-14).addScaledVector(right,8).add(v3(0,5.1,0)):player.position.clone().addScaledVector(forward,-follow.z).add(v3(0,follow.y,0)).addScaledVector(right,-state.slipAngle*1.4);
   const shake=state.shake;
   if(shake>0){targetPos.x+=(Math.random()-.5)*shake*.25;targetPos.y+=(Math.random()-.5)*shake*.18;state.shake=Math.max(0,state.shake-dt*1.2)}
   camera.position.lerp(targetPos,Math.min(1,dt*(state.mode==='home'?1.15:3.5)));
-  const look=player.position.clone().addScaledVector(forward,17).add(v3(0,1.4,0));
+  const look=state.mode==='home'?player.position.clone().addScaledVector(forward,6).add(v3(0,1.25,0)):player.position.clone().addScaledVector(forward,17).add(v3(0,1.4,0));
   camera.lookAt(look);
-  camera.fov=64+Math.min(6,state.speed*.075);
+  camera.fov=state.mode==='home'?57:64+Math.min(6,state.speed*.075);
  }
  camera.updateProjectionMatrix();
  sky.position.copy(camera.position);
